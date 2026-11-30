@@ -367,34 +367,7 @@ if (message)
 
 $(document).ready(function () {
 
-    //$("#myForm").on("submit", async function (e) {
-    //    debugger;
-
-    //    e.preventDefault(); // stop normal submit
-
-    //    var $form = $(this);
-
-    //    // Validate actual form
-    //    if (!$form.valid()) {
-
-    //        return false;
-    //    }
-    //    this.submit();
-    //});
-    //$("#myForm2").on("submit", async function (e) {
-    //    debugger;
-    //    alert();
-    //    e.preventDefault(); // stop normal submit
-
-    //    var $form = $(this);
-
-    //    // Validate actual form
-    //    if (!$form.valid()) {
-
-    //        return false;
-    //    }
-    //    this.submit();
-    //});
+    
    
 });
    

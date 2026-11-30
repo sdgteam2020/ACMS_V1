@@ -25,14 +25,15 @@
             Rank
         </h3>
         <div class="row">
-            @Html.Hidden("id", "model.RankId")
+            @Html.Hidden("id", (string)ViewBag.EncryptedId)
 
             @Html.Hidden("btnval", myValue)
             <input type="hidden"
                    id="mes"
                    name="mes"
                    value="@message" />
-         
+            @Html.Hidden("txtmessage", message)
+
             @Html.AntiForgeryToken()
             @Html.ValidationSummary(true, "", new { @class = "text-danger" })
 

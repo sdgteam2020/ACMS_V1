@@ -1262,92 +1262,136 @@ namespace IHSDC.WebApp.Controllers
         {
             try
             {
+                if (Session["UserIntId"] == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Your session has expired. Please login again."
+                    });
+                }
+
                 TryValidateModel(model);
+
                 if (!ModelState.IsValid)
                 {
                     var errors = ModelState
                         .Where(x => x.Value.Errors.Count > 0)
                         .ToDictionary(
                             x => x.Key,
-
                             x => x.Value.Errors
-                                .Select(e =>
-                                    string.IsNullOrWhiteSpace(e.ErrorMessage)
-                                        ? "Invalid value."
-                                        : e.ErrorMessage
-                                )
+                                .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage)
+                                    ? "Invalid value."
+                                    : e.ErrorMessage)
                                 .First()
                         );
 
                     return Json(new
                     {
                         success = false,
-                        message = "Please correct the error field.",
+                        message = "Please correct the highlighted fields.",
                         errors = errors
                     });
                 }
+
                 model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-                    if (btnval == "Add")
+
+                if (btnval != "Add" && btnval != "Update")
+                {
+                    return Json(new
                     {
+                        success = false,
+                        message = "Invalid operation."
+                    });
+                }
 
-                        var data = con.RankCRUD(1, model);
-                        if (data[0].IsSuccess == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                if (btnval == "Update")
+                {
+                    model.RankId = Convert.ToInt32(
+                        RepositryManager.EncryptionManager.Decryption(id));
+                }
 
-                        }
-                        if (data[0].IsExist == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                var data = con.RankCRUD(btnval == "Add" ? 1 : 3, model);
 
-                        }
-                    }
-                    if (btnval == "Update")
+                if (data == null || !data.Any())
+                {
+                    return Json(new
                     {
-                        int item = Convert.ToInt32(RepositryManager.EncryptionManager.Decryption(id));
-                        model.RankId = item;
-                        var data = con.RankCRUD(3, model);
-                        if (data[0].IsSuccess == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                        success = false,
+                        message = "Unable to process the request."
+                    });
+                }
 
-                        }
-                    }
-                
-                ViewBag.ButtonName = "Add";
+                // ALREADY EXISTS
+                if (data[0].Msg == "Already Exist")
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        isExist = true,
+                        message = string.IsNullOrWhiteSpace(data[0].Msg)
+                            ? "Rank already exists."
+                            : data[0].Msg
+                    });
+                }
 
-                return RedirectToAction("AddRank", new { id = string.Empty });
+                // SUCCESS
+                if (data[0].IsSuccess == true)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        isExist = false,
+                        message = btnval == "Add"
+                            ? "Rank added successfully!"
+                            : "Rank updated successfully!",
+                        redirectUrl = Url.Action("AddRank", "Master", new { id = "" })
+                    });
+                }
+
+                return Json(new
+                {
+                    success = false,
+                    message = "Unable to save the rank."
+                });
             }
             catch (SqlException ex)
             {
-
                 StringBuilder errorMessages = ErrorLog.BindErrorLog(ex);
 
                 try
                 {
-                    con.ErrorLogDashboard2(3, errorMessages.ToString().Replace("'", "''"), ex.StackTrace.ToString(), "Database");
+                    con.ErrorLogDashboard2(3, errorMessages.ToString().Replace("'", "''"),
+                        ex.StackTrace.ToString(), "Database");
                 }
                 catch (Exception ex1)
                 {
                     _ = ex1.Message;
-                    return Redirect("/Error/Error");
                 }
 
-                return Redirect("/Error/Error");
+                return Json(new
+                {
+                    success = false,
+                    message = "A database error occurred. Please try again."
+                });
             }
             catch (Exception ex)
             {
-                // Handle generic ones here.  
                 try
                 {
-                    con.ErrorLogDashboard2(3, ex.Message.ToString(), ex.StackTrace.ToString(), "Page");
+                    con.ErrorLogDashboard2(3, ex.Message,
+                        ex.StackTrace, "Page");
                 }
                 catch (Exception ex1)
                 {
                     _ = ex1.Message;
-                    return Redirect("/Error/Error");
                 }
-                return Redirect("/Error/Error");
+
+                return Json(new
+                {
+                    success = false,
+                    message = "An unexpected error occurred. Please try again."
+                });
             }
         }
 

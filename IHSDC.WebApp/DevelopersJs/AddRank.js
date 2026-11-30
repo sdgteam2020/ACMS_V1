@@ -1,40 +1,44 @@
 ﻿$(document).ready(function () {
-    $("#rankForm").on("submit", async function (e) {
-        debugger;
-        e.preventDefault();
-        let $form = $("#rankForm");
-        if (!$form.valid()) {
 
+    $("#rankForm").on("submit", function (e) {
+
+        e.preventDefault();
+
+        let $form = $("#rankForm");
+
+        $("#RankNameValidation").text("").addClass("d-none");
+
+        if (!$form.valid()) {
             return false;
         }
+
         let id = $("#id").val() || "";
-     
-      
         let btnval = $("#btnval").val();
-        let buttonName = $(".saveAddRankConfirm").val() || "";
         let RankName = $("#RankName").val();
         let RankAbbreviation = $("#RankAbbreviation").val();
-       
-    swal({
-        title: "Please Confirm",
-        text: "",
-        type: "warning",
-        showCancelButton: true,
-        cancelButtonText: "Cancel",
-        confirmButtonColor: "#DD6B55",
-        confirmButtonText:
-            buttonName === "Add"
+
+        swal({
+            title: "Please Confirm",
+            text: "",
+            type: "warning",
+            showCancelButton: true,
+            cancelButtonText: "Cancel",
+            confirmButtonColor: "#DD6B55",
+            confirmButtonText: btnval === "Add"
                 ? "Yes, Add"
                 : "Yes, Update",
-        closeOnCancel: true,
-        closeOnConfirm: false
-    }, function (isConfirm) {
+            closeOnCancel: true,
+            closeOnConfirm: false
+        }, function (isConfirm) {
 
-        if (isConfirm) {
+            if (!isConfirm) {
+                return;
+            }
 
             $.ajax({
-                url: '/Master/AddRank',
-                type: 'POST',
+                url: $form.attr("action"),
+                type: "POST",
+                dataType: "json",
 
                 data: {
                     __RequestVerificationToken:
@@ -48,73 +52,74 @@
 
                 success: function (response) {
 
-                    console.log(response);
+                    // ALREADY EXISTS
+                    if (response.isExist === true) {
+
+                        swal({
+                            title: "Already Exists!",
+                            text: response.message || "Rank already exists.",
+                            type: "warning",
+                            confirmButtonColor: "#DD6B55",
+                            confirmButtonText: "OK",
+                            closeOnConfirm: true
+                        });
+
+                        return;
+                    }
 
                     // SERVER-SIDE VALIDATION ERROR
-                    if (response && response.success === false) {
+                    if (response.success !== true) {
 
-                        let firstError = Object.values(response.errors || {})
-                            .flat()[0] || response.message || "";
+                        let firstError = Object.values(response.errors || {})[0]
+                            || response.message
+                            || "Validation failed.";
 
-                        $("#RankNameValidation")
-                            .text(firstError)
-                            .removeClass("d-none");
+                        if (response.errors && response.errors.RankName) {
+
+                            $("#RankNameValidation")
+                                .text(response.errors.RankName)
+                                .removeClass("d-none");
+                        }
 
                         swal({
                             title: "Failed!",
-                            text: response.message || "Validation failed.",
+                            text: firstError,
                             type: "error",
-                            confirmButtonColor: "#DD6B55"
+                            confirmButtonColor: "#DD6B55",
+                            confirmButtonText: "OK"
                         });
 
                         return;
                     }
 
                     // SUCCESS
-
-
                     swal({
-                        title: "",
-                        text: btnval === "Add"
-                            ? "Added successfully!"
-                            : "Updated successfully!",
+                        title: "Success!",
+                        text: response.message,
                         type: "success",
                         confirmButtonColor: "#DD6B55",
                         confirmButtonText: "OK",
                         closeOnConfirm: true
                     }, function () {
 
-                        window.location.href = '/master/AddRank';
-
-
+                        window.location.href = response.redirectUrl;
 
                     });
-
                 },
 
                 error: function (xhr, status, error) {
 
                     console.error("Status:", xhr.status);
-                    console.error("Response:", xhr.responseText);
                     console.error("Error:", error);
 
                     swal({
                         title: "Request Failed!",
-                        text: "HTTP Status: " + xhr.status,
+                        text: "Unable to process the request.",
                         type: "error",
                         confirmButtonColor: "#DD6B55"
                     });
                 }
             });
-
-
-
-        }
+        });
     });
-
-    });
-
 });
-
-
-

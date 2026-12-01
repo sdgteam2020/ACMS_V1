@@ -49,7 +49,13 @@ $('.datepicker4').datepicker({
     orientation: "bottom auto"
 });
 
-
+$('.datepicker5').datepicker({
+    format: "dd/M/yyyy",
+    endDate: new Date(),
+    autoclose: true,
+    todayHighlight: true,
+    orientation: "bottom auto"
+});
 
     $(document).ready(function () {
 

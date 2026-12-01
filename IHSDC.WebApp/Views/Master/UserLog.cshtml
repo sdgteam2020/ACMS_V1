@@ -19,17 +19,17 @@
     </div>
     @using (Html.BeginForm("UserLog", "Master", FormMethod.Post, new { enctype = "multipart/form-data" }))
     {
-    @Html.AntiForgeryToken()
+        @Html.AntiForgeryToken()
         <div class="rcorners">
             <div class="row">
                 <div class="col-2">
                     <p class="mb-0">From Date</p>
-                    @Html.TextBoxFor(m => m.LogFromDate, new { @class = "form-control datepicker3", @autocomplete = "off", @placeholder = "dd/mm/yyyy", @required = true })
+                    @Html.TextBoxFor(m => m.LogFromDate, new { @class = "form-control datepicker5", @autocomplete = "off", @placeholder = "dd/mm/yyyy", @required = true })
                 </div>
 
                 <div class="col-2">
                     <p class="mb-0">To Date</p>
-                    @Html.TextBoxFor(m => m.LogToDate, new { @class = "form-control datepicker3", @autocomplete = "off", @placeholder = "dd/mm/yyyy", @required = true })
+                    @Html.TextBoxFor(m => m.LogToDate, new { @class = "form-control datepicker5 validatelog", @autocomplete = "off", @placeholder = "dd/mm/yyyy", @required = true })
                 </div>
 
             </div>
@@ -91,11 +91,8 @@
 </div>
 
 
-<script src="@Url.Content("~/Scripts/jquery-3.3.1.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
-<script src="@Url.Content("~/Content/CustomJS/DeleteConfirmation.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
 
-<script src="@Url.Content("~/Content/css/sweetalert.min.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
-<link href="@Url.Content("~/Content/css/sweetalert.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
+<script src="@Url.Content("~/Content/CustomJS/DeleteConfirmation.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
 <link href="@Url.Content("~/NewContent/SearchDate/dataTables.dataTables.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
 <link href="@Url.Content("~/DeveloperCSS/Master.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
 <script src="@Url.Content("~/NewContent/SearchDate/jquery-3.7.1.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
@@ -123,10 +120,8 @@
         </div>
     </div>
 </div>
-
-
-
-
+<script src="@Url.Content("~/Content/css/sweetalert.min.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
+<link href="@Url.Content("~/Content/css/sweetalert.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
 <script src="@Url.Content("~/DevelopersJs/UserLog.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
-<script src="~/Content/CustomJS/AddUpdateFilter.js"></script>
+<script src="@Url.Content("~/Content/CustomJS/AddUpdateFilter.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
 

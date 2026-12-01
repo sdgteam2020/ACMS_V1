@@ -26,4 +26,41 @@
         popupWin.document.close();
     }
 
-   
+$(document).on("change", ".validatelog", function () {
+    debugger;
+    CheckToDate(this);
+
+});
+
+function CheckToDate(obj) {
+    debugger;
+    let FromDate = $("#LogFromDate").val();
+    let ToDate = $(obj).val();
+
+    if (FromDate === "") {
+        swal("Please select From Date first.", "", "warning");
+        $(obj).val("");
+        return false;
+    }
+
+    if (ToDate === "") {
+        return false;
+    }
+
+    let F = new Date(FromDate);
+    let T = new Date(ToDate);
+
+    if (T < F) {
+
+        swal(
+            "To Date cannot be greater than From Date.",
+            "",
+            "warning"
+        );
+
+        $(obj).val("");
+        return false;
+    }
+
+    return true;
+}

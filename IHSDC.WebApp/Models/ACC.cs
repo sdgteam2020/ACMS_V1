@@ -214,7 +214,7 @@ namespace IHSDC.WebApp.Models
         public string Title { get; set; }
         [Required(ErrorMessage = "Please enter Sponsor.")]
         public string UnitName { get; set; }
-        [StringLength(1000, MinimumLength = 3,
+        [StringLength(1000,
             ErrorMessage = "Summary must be between 3 and 1000 characters.")]
         [RegularExpression(@"^[a-zA-Z0-9 /().-]+$",
             ErrorMessage = "Special characters are not allowed in Subject.")]

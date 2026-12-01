@@ -1,6 +1,5 @@
 ﻿
 
-    let messaget = '@ViewBag.ButtonName';
 
     $(".OrderbyId").off("click").click(function () {
         let orderby = $(this).closest("td").find(".spnOrderbyId").html();
@@ -31,7 +30,7 @@
 }
 $(document).ready(function () {
     $("#comdForm").on("submit", async function (e) {
-      
+        debugger;
         e.preventDefault();
         let $form = $("#comdForm");
         if (!$form.valid()) {
@@ -62,7 +61,7 @@ $(document).ready(function () {
                 $.ajax({
                     url: '/Master/AddComd',
                     type: 'POST',
-
+                    dataType: "json",
                     data: {
                         __RequestVerificationToken:
                             $('#comdForm input[name="__RequestVerificationToken"]').val(),
@@ -74,7 +73,20 @@ $(document).ready(function () {
 
                     success: function (response) {
 
-                        console.log(response);
+                        // ALREADY EXISTS
+                        if (response.isExist === true) {
+
+                            swal({
+                                title: "Already Exists!",
+                                text: response.message || "Command already exists.",
+                                type: "warning",
+                                confirmButtonColor: "#DD6B55",
+                                confirmButtonText: "OK",
+                                closeOnConfirm: true
+                            });
+
+                            return;
+                        }
 
                         // SERVER-SIDE VALIDATION ERROR
                         if (response && response.success === false) {
@@ -97,25 +109,23 @@ $(document).ready(function () {
                         }
 
                         // SUCCESS
-                       
-
-                            swal({
-                                title: "",
-                                text: btnval === "Add"
-                                    ? "Added successfully!"
-                                    : "Updated successfully!",
-                                type: "success",
-                                confirmButtonColor: "#DD6B55",
-                                confirmButtonText: "OK",
-                                closeOnConfirm: true
-                            }, function () {
-
-                                window.location.href = '/master/AddComd';
-                                 
 
 
-                            });
-                        
+                        swal({
+                            title: "",
+                            text: response.message,
+                            type: "success",
+                            confirmButtonColor: "#DD6B55",
+                            confirmButtonText: "OK",
+                            closeOnConfirm: true
+                        }, function () {
+
+                            window.location.href = '/master/AddComd';
+
+
+
+                        });
+
                     },
 
                     error: function (xhr, status, error) {
@@ -133,13 +143,14 @@ $(document).ready(function () {
                     }
                 });
 
-               
+
 
             }
 
         });
-
     });
+
 });
+
 
 

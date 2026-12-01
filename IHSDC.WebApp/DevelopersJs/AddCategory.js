@@ -1,5 +1,5 @@
 ﻿
-    let messaget = '@ViewBag.ButtonName';
+
 
     $(".OrderbyId").off("click").click(function () {
         let orderby = $(this).closest("td").find(".CatOrderbyId").html();
@@ -53,7 +53,7 @@ $(document).ready(function () {
             $.ajax({
                 url: '/Master/AddCategory',
                 type: 'POST',
-
+                dataType: "json",
                 data: {
                     __RequestVerificationToken:
                         $('#catForm input[name="__RequestVerificationToken"]').val(),
@@ -65,7 +65,20 @@ $(document).ready(function () {
 
                 success: function (response) {
 
-                    console.log(response);
+                    // ALREADY EXISTS
+                    if (response.isExist === true) {
+
+                        swal({
+                            title: "Already Exists!",
+                            text: response.message || "Category already exists.",
+                            type: "warning",
+                            confirmButtonColor: "#DD6B55",
+                            confirmButtonText: "OK",
+                            closeOnConfirm: true
+                        });
+
+                        return;
+                    }
 
                     // SERVER-SIDE VALIDATION ERROR
                     if (response && response.success === false) {
@@ -92,9 +105,7 @@ $(document).ready(function () {
 
                     swal({
                         title: "",
-                        text: btnval === "Add"
-                            ? "Added successfully!"
-                            : "Updated successfully!",
+                        text: response.message,
                         type: "success",
                         confirmButtonColor: "#DD6B55",
                         confirmButtonText: "OK",

@@ -13,38 +13,7 @@
 <body>
   
     <div id="pdfContainer"></div>
-
-    <script>
-        document.getElementById("pdfLink").addEventListener("click", function (event) {
-            event.preventDefault();
-            showPdf();
-        });
-
-        function showPdf() {
-            var pdfURL = '@Url.Action("HelpPdf", "Home")';
-            var pdfContainer = document.getElementById("pdfContainer");
-
-            pdfjsLib.getDocument(pdfURL).promise.then(function (pdfDoc) {
-                var pageNum = 1;
-                pdfDoc.getPage(pageNum).then(function (page) {
-                    var canvas = document.createElement("canvas");
-                    var context = canvas.getContext("2d");
-                    var viewport = page.getViewport({ scale: 1.5 });
-
-                    canvas.height = viewport.height;
-                    canvas.width = viewport.width;
-
-                    var renderContext = {
-                        canvasContext: context,
-                        viewport: viewport,
-                    };
-
-                    pdfContainer.innerHTML = "";
-                    pdfContainer.appendChild(canvas);
-                    page.render(renderContext);
-                });
-            });
-        }
-    </script>
+    <script src="@Url.Content("~/DevelopersJs/HelpPdf.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
+    
 </body>
 </html>

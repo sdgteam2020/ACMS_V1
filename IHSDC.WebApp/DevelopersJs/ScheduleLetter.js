@@ -483,9 +483,7 @@ $(document).ready(function () {
                                 closeOnConfirm: true
 
                             }, function () {
-
-                                window.location.href =
-                                    $form.attr("action");
+                                window.location.href = "/Schedule/ScheduleLetter/";
 
                             });
                         },

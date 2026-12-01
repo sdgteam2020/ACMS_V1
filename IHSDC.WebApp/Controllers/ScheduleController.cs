@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -55,6 +56,12 @@ namespace IHSDC.WebApp.Controllers
                     model.ScheduleId = item;
                     ViewBag.ScheduleId = item;
                     var editdata = con.ScheduleLetter_CRUD(2, model);
+                    string FromDate = Convert.ToDateTime(editdata[0].FromDate)
+                       .ToString("dd/MMM/yyyy", CultureInfo.InvariantCulture);
+                    string ToDate = Convert.ToDateTime(editdata[0].ToDate)
+                       .ToString("dd/MMM/yyyy", CultureInfo.InvariantCulture);
+                    editdata[0].FromDate = FromDate;
+                    editdata[0].ToDate = ToDate;
                     ViewBag.subject = editdata.ElementAt(0).Subject;
                     model = editdata[0];
                 }

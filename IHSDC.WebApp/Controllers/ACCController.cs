@@ -188,12 +188,12 @@ namespace IHSDC.WebApp.Controllers
                     ViewBag.UnReadMsg = 0;
                 }
                 #endregion
-                var allowedIds = model1.ILInboxCRUD
-               .Select(x => x.Inbox_ID)
-                .Distinct()
-                .ToArray();
+                var allowedIds = id == null
+                 ? model1.ILInboxCRUD.Select(x => x.Inbox_ID).Distinct().ToArray()
+                  : new[] { model1.Inbox_ID };
 
                 Session["AllowedAgendaIds"] = allowedIds;
+
                 return View(model1);
             }
             catch (Exception ex)
@@ -524,144 +524,7 @@ namespace IHSDC.WebApp.Controllers
                 return Redirect("/Error/Error");
             }
         }
-        //[HttpPost]
-        //public ActionResult UpdateAgendaEncrypted(EncryptedRequestModel encryptedRequest)
-        //{
-            
-        //    string FilePaths = "";
-        //    try
-        //    {
-        //        var session = SessionHeplers.GetObject<DtoSessions>(
-        //           System.Web.HttpContext.Current.Session,
-        //           "Token");
-
-        //        if (session == null)
-        //        {
-        //            return Json(new
-        //            {
-        //                success = false,
-        //                message = "Session expired."
-        //            });
-        //        }
-
-        //        // Check encrypted request and Payload
-        //        if (encryptedRequest == null ||
-        //            string.IsNullOrWhiteSpace(encryptedRequest.Payload))
-        //        {
-        //            return Json(new
-        //            {
-        //                success = false,
-        //                message = "Encrypted payload is missing or empty."
-        //            });
-        //        }
-
-        //        // Decrypt Payload
-        //        AgendaPointCRUD model;
-
-        //        try
-        //        {
-        //            model = AESEncrytDecry.DecryptAESWithDTO<AgendaPointCRUD>(
-        //                encryptedRequest.Payload,
-        //                session.Salt);
-        //        }
-        //        catch (Exception)
-        //        {
-        //            return Json(new
-        //            {
-        //                success = false,
-        //                message = "Invalid or corrupted encrypted payload."
-        //            });
-        //        }
-
-        //        // Check decrypted model
-        //        if (model == null)
-        //        {
-        //            return Json(new
-        //            {
-        //                success = false,
-        //                message = "Unable to decrypt Agenda details."
-        //            });
-        //        }
-
-        //        model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-        //        model.Unit_ID = Convert.ToInt32(SessionManager.Unit_ID);
-
-        //        if (Convert.ToString(SessionManager.RoleId) != enum1.Administrator)
-        //        {
-        //            if (model.Inbox_ID == 0 && Request.Files[0].ContentLength == 0)
-        //            {
-        //                DisplayMessage("Please upload Pdf file", "", "w");
-        //                return RedirectToAction("AddAgenda", new { id = string.Empty, Edit = IHSDC.WebApp.RepositryManager.EncryptionManager.Encryption("1") });
-        //            }
-
-        //            if (model.Inbox_ID == 0 && Request.Files[1].ContentLength == 0)
-        //            {
-        //                DisplayMessage("Please upload Word file", "", "w");
-        //                return RedirectToAction("AddAgenda", new { id = string.Empty, Edit = IHSDC.WebApp.RepositryManager.EncryptionManager.Encryption("1") });
-        //            }
-
-        //            ScheduleLetter letter = new ScheduleLetter();
-        //            letter.ScheduleId = model.Schedule_ID;
-        //            var LetterData = con.ScheduleLetter_CRUD(10, letter);
-        //            var LetterSubject = LetterData[0].Subject;
-        //            var ConfTypeId = LetterData[0].TypeOfConfId;
-        //            if ((model.Inbox_ID != 0))
-        //            {
-        //                if (model.FileName != null)
-        //                {
-        //                    if (model.Upload == null)
-        //                    {
-        //                        model.Upload = model.FileName;
-        //                    }
-        //                }
-        //            }
-
-        //            var data = con.CreateAgendaPoint(1, model);
-        //            if (data[0].IsSuccess == true)
-        //            {
-        //                //DisplayMessage(data[0].Msg, "", data[0].MsgStatus);
-        //                //model.Inbox_ID = Convert.ToInt32(data[0].MidMsg);
-        //                //return RedirectToAction("AddAgenda", new { id = string.Empty });
-        //                return Json(new
-        //                {
-        //                    success = true,
-        //                    message = "Update Successfully"
-        //                });
-        //            }
-
-
-        //        }
-        //        return Json(new
-        //        {
-        //            success = false,
-        //            message = "Invalid or corrupted encrypted payload."
-        //        });
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        // Handle generic ones here.  
-        //        try
-        //        {
-        //            con.ErrorLogDashboard2(3, ex.Message.ToString(), ex.StackTrace.ToString(), "Page");
-        //        }
-        //        catch (Exception ex1)
-        //        {
-        //            _ = ex1.Message;
-        //            return Json(new
-        //            {
-        //                success = false,
-        //                message = "Invalid or corrupted encrypted payload."
-        //            });
-        //        }
-        //        return Json(new
-        //        {
-        //            success = false,
-        //            message = "Invalid or corrupted encrypted payload."
-        //        });
-        //    }
-            
-
-        //}
+        
 
             [HttpGet]
         public ActionResult FinalSubmitAgenda(string id, string fid)

@@ -1,6 +1,4 @@
 ﻿
-    let messaget = '@ViewBag.ButtonName';
-
 
 $(document).ready(function () {
     $("#TypeConfForm").on("submit", async function (e) {
@@ -114,7 +112,7 @@ $(document).ready(function () {
                     url: '/Master/AddTypeofConf',
 
                     type: 'POST',
-
+                    dataType: "json",
                     data: {
 
                         Request: encrypted,
@@ -129,7 +127,20 @@ $(document).ready(function () {
 
                     success: function (response) {
 
-                        console.log(response);
+                        // ALREADY EXISTS
+                        if (response.isExist === true) {
+
+                            swal({
+                                title: "Already Exists!",
+                                text: response.message || "Types of conf already exists.",
+                                type: "warning",
+                                confirmButtonColor: "#DD6B55",
+                                confirmButtonText: "OK",
+                                closeOnConfirm: true
+                            });
+
+                            return;
+                        }
 
                         // SERVER-SIDE VALIDATION ERROR
                         if (response && response.success === false) {
@@ -156,11 +167,8 @@ $(document).ready(function () {
 
                             title: "",
 
-                            text:
-                                buttonName === "Add"
-                                    ? "Added successfully!"
-                                    : "Updated successfully!",
-
+                            text: response.message,
+                                
                             type: "success",
 
                             confirmButtonColor: "#DD6B55",

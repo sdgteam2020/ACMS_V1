@@ -1,5 +1,4 @@
-﻿let messaget = '@ViewBag.ButtonName';
-
+﻿
 
 $(document).ready(function () {
     $("#folderConForm").on("submit", async function (e) {
@@ -28,12 +27,7 @@ $(document).ready(function () {
     // Get Add / Update directly from clicked button
         let buttonName = $(".saveAddFolderControlConfirm").val() || "";
 
-    console.log("Payload:", payload);
-    console.log("JSON:", jsonData);
-    console.log("Encrypted:", encrypted);
-    console.log("ID:", id);
-    console.log("Button:", buttonName);
-
+  
     swal({
         title: "Are you sure?",
         text: "",
@@ -53,7 +47,7 @@ $(document).ready(function () {
                 $.ajax({
                     url: '/Master/AddFolderControl',
                     type: 'POST',
-
+                    dataType: "json",
                     data: {
                         Request: encrypted,
                     
@@ -66,7 +60,21 @@ $(document).ready(function () {
 
                     success: function (response) {
 
-                        console.log(response);
+                        // ALREADY EXISTS
+                        if (response.isExist === true) {
+
+                            swal({
+                                title: "Already Exists!",
+                                text: response.message || "Folder control already exists.",
+                                type: "warning",
+                                confirmButtonColor: "#DD6B55",
+                                confirmButtonText: "OK",
+                                closeOnConfirm: true
+                            });
+
+                            return;
+                        }
+
                         // SERVER-SIDE VALIDATION ERROR
                         if (response && response.success === false) {
 
@@ -88,7 +96,7 @@ $(document).ready(function () {
                         }
                         swal({
                             title: "",
-                            text: buttonName === "Add" ? "Add successfully" : "Update successfully",                      
+                            text: response.message,                
                             type: "success",
                             confirmButtonColor: "#DD6B55",
                             confirmButtonText: "OK",

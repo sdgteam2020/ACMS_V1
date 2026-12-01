@@ -485,50 +485,75 @@ namespace IHSDC.WebApp.Controllers
                         });
                     }
                     model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-                        if (btnval == "Add")
+                    if (btnval != "Add" && btnval != "Update")
+                    {
+                        return Json(new
                         {
-                            if (model.PolicyId == 0)
-                            {
-                                var data = con.PolicyCRUD(1, model);
-
-                                var folder = Server.MapPath("~/Policy/") + model.PolicyName;
-                                if (!Directory.Exists(folder))
-                                {
-                                    Directory.CreateDirectory(folder);
-                                }
-                                if (data[0].IsSuccess == true)
-                                {
-                                    DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                                }
-                                if (data[0].IsExist == true)
-                                {
-                                    DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                                }
-                            }
-                        }
-                        if (btnval == "Update")
+                            success = false,
+                            message = "Invalid operation."
+                        });
+                    }
+                  
+                    if (btnval == "Add")
+                    {
+                        var folder = Server.MapPath("~/Policy/") + model.PolicyName;
+                        if (!Directory.Exists(folder))
                         {
-                            var NewFolder = Server.MapPath("~/Policy/") + model.PolicyName;
-                            var Oldfolder = Server.MapPath("~/Policy/") + oldid;
-                            if (model.PolicyName != oldid)
-                            {
-                                System.IO.Directory.Move(Oldfolder, NewFolder);
-                            }
-                            var data = con.PolicyCRUD(3, model);
-                            if (data[0].IsSuccess == true)
-                            {
-                                DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                            }
+                            Directory.CreateDirectory(folder);
                         }
-                    
-                }
-              
-                ViewBag.ButtonName = "Add";
+                    }
+                    if (btnval == "Update")
+                    {
+                        var NewFolder = Server.MapPath("~/Policy/") + model.PolicyName;
+                        var Oldfolder = Server.MapPath("~/Policy/") + oldid;
+                        if (model.PolicyName != oldid)
+                        {
+                            System.IO.Directory.Move(Oldfolder, NewFolder);
+                        }
+                    }
+                    var data = con.PolicyCRUD(btnval == "Add" ? 1 : 3, model);
+                    if (data == null || !data.Any())
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = "Unable to process the request."
+                        });
+                    }
 
-                return RedirectToAction("AddPolicy", new { id = string.Empty });
+                    // ALREADY EXISTS
+                    if (data[0].Msg == "Already Exist")
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            isExist = true,
+                            message = string.IsNullOrWhiteSpace(data[0].Msg)
+                                ? "Policy already exists."
+                                : data[0].Msg
+                        });
+                    }
+
+                    // SUCCESS
+                    if (data[0].IsSuccess == true)
+                    {
+                        return Json(new
+                        {
+                            success = true,
+                            isExist = false,
+                            message = btnval == "Add"
+                                ? "Policy added successfully!"
+                                : "Policy updated successfully!",
+                            redirectUrl = Url.Action("AddPolicy", "Master", new { id = "" })
+                        });
+                    }
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Unable to save the Policy."
+                    });
+                }              
             }
             catch (SqlException ex)
             {
@@ -680,6 +705,14 @@ namespace IHSDC.WebApp.Controllers
         {
             try
             {
+                if (Session["UserIntId"] == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Your session has expired. Please login again."
+                    });
+                }
                 TryValidateModel(model);
 
                 if (!ModelState.IsValid)
@@ -706,36 +739,63 @@ namespace IHSDC.WebApp.Controllers
                     });
                 }
                 model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-                    if (btnval == "Add")
+                if (btnval != "Add" && btnval != "Update")
+                {
+                    return Json(new
                     {
+                        success = false,
+                        message = "Invalid operation."
+                    });
+                }
 
-                        var data = con.ComdCRUD(1, model);
-                        if (data[0].IsSuccess == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                if (btnval == "Update")
+                {
+                    model.ComdId = Convert.ToInt32(
+                        RepositryManager.EncryptionManager.Decryption(id));
+                }
+                var data = con.ComdCRUD(btnval == "Add" ? 1 : 3, model);
 
-                        }
-                        if (data[0].IsExist == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                        }
-                    }
-                    if (btnval == "Update")
+                if (data == null || !data.Any())
+                {
+                    return Json(new
                     {
-                        int item = Convert.ToInt32(RepositryManager.EncryptionManager.Decryption(id));
-                        model.ComdId = item;
-                        var data = con.ComdCRUD(3, model);
-                        if (data[0].IsSuccess == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                        success = false,
+                        message = "Unable to process the request."
+                    });
+                }
 
-                        }
-                    }
-                
-                ViewBag.ButtonName = "Add";
+                // ALREADY EXISTS
+                if (data[0].Msg == "Already exists" && data[0].IsExist == false)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        isExist = true,
+                        message = string.IsNullOrWhiteSpace(data[0].Msg)
+                            ? "Command already exists."
+                            : data[0].Msg
+                    });
+                }
 
-                return RedirectToAction("AddComd", new { id = string.Empty });
+                // SUCCESS
+                if (data[0].IsSuccess == true)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        isExist = false,
+                        message = btnval == "Add"
+                            ? "Command added successfully!"
+                            : "Command updated successfully!",
+                        redirectUrl = Url.Action("AddComd", "Master", new { id = "" })
+                    });
+                }
+
+                return Json(new
+                {
+                    success = false,
+                    message = "Unable to save the command."
+                });           
             }
             catch (SqlException ex)
             {
@@ -1508,6 +1568,14 @@ namespace IHSDC.WebApp.Controllers
         {
             try
             {
+                if (Session["UserIntId"] == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Your session has expired. Please login again."
+                    });
+                }
                 TryValidateModel(model);
 
                 if (!ModelState.IsValid)
@@ -1534,35 +1602,64 @@ namespace IHSDC.WebApp.Controllers
                     });
                 }
                 model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-                if (btnval == "Add")
+                if (btnval != "Add" && btnval != "Update")
                 {
-
-                    var data = con.ApptCRUD(1, model);
-                    if (data[0].IsSuccess == true)
+                    return Json(new
                     {
-                        DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                    }
-                    if (data[0].IsExist == true)
-                    {
-                        DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                    }
+                        success = false,
+                        message = "Invalid operation."
+                    });
                 }
+
                 if (btnval == "Update")
                 {
-                    int item = Convert.ToInt32(RepositryManager.EncryptionManager.Decryption(id));
-                    model.ApptId = item;
-                    var data = con.ApptCRUD(3, model);
-                    if (data[0].IsSuccess == true)
-                    {
-                        DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                    }
+                    model.ApptId = Convert.ToInt32(
+                        RepositryManager.EncryptionManager.Decryption(id));
                 }
-                ViewBag.ButtonName = "Add";
 
-                return RedirectToAction("AddAppt", new { id = string.Empty });
+                var data = con.ApptCRUD(btnval == "Add" ? 1 : 3, model);
+
+                if (data == null || !data.Any())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Unable to process the request."
+                    });
+                }
+
+                // ALREADY EXISTS
+                if (data[0].Msg == "Already exists" && data[0].IsExist == false)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        isExist = true,
+                        message = string.IsNullOrWhiteSpace(data[0].Msg)
+                            ? "Appt already exists."
+                            : data[0].Msg
+                    });
+                }
+
+                // SUCCESS
+                if (data[0].IsSuccess == true)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        isExist = false,
+                        message = btnval == "Add"
+                            ? "Appt added successfully!"
+                            : "Appt updated successfully!",
+                        redirectUrl = Url.Action("AddAppt", "Master", new { id = "" })
+                    });
+                }
+
+                return Json(new
+                {
+                    success = false,
+                    message = "Unable to save the rank."
+                });              
             }
             catch (SqlException ex)
             {
@@ -1769,40 +1866,59 @@ namespace IHSDC.WebApp.Controllers
                         }
 
                         model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-                        if (btnval == "Add")
+                    if (btnval != "Add" && btnval != "Update")
+                    {
+                        return Json(new
                         {
-                            if (model.CorpsId == 0)
-                            {
-                                var data = con.CorpsCRUD(1, model);
-                                if (data[0].IsSuccess == true)
-                                {
-                                    DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                            success = false,
+                            message = "Invalid operation."
+                        });
+                    }
+                    var data = con.CorpsCRUD(btnval == "Add" ? 1 : 3, model);
 
-                                }
-                                if (data[0].IsExist == true)
-                                {
-                                    DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                                }
-                            }
-
-                        }
-                        if (btnval == "Update")
+                    if (data == null || !data.Any())
+                    {
+                        return Json(new
                         {
-                            model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-                            var data = con.CorpsCRUD(3, model);
-                            if (data[0].IsSuccess == true)
-                            {
-                                DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                            success = false,
+                            message = "Unable to process the request."
+                        });
+                    }
 
-                            }
-                        }
-                    
-                }            
+                    // ALREADY EXISTS
+                    if (data[0].Msg == "Already exists" && data[0].IsExist == false)
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            isExist = true,
+                            message = string.IsNullOrWhiteSpace(data[0].Msg)
+                                ? "Corps already exists."
+                                : data[0].Msg
+                        });
+                    }
 
-                ViewBag.ButtonName = "Add";
+                    // SUCCESS
+                    if (data[0].IsSuccess == true)
+                    {
+                        return Json(new
+                        {
+                            success = true,
+                            isExist = false,
+                            message = btnval == "Add"
+                                ? "Corps added successfully!"
+                                : "Corps updated successfully!",
+                            redirectUrl = Url.Action("AddCorps", "Master", new { id = "" })
+                        });
+                    }
 
-                return RedirectToAction("AddCorps", new { id = string.Empty });
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Unable to save the Corps."
+                    });
+                                     
+                }                         
             }
             catch (SqlException ex)
             {
@@ -2015,36 +2131,58 @@ namespace IHSDC.WebApp.Controllers
 
                    
                         model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-                        if (btnval == "Add")
+                    if (btnval != "Add" && btnval != "Update")
+                    {
+                        return Json(new
                         {
-                            if (model.Unit_ID == 0)
-                            {
-                                var data = con.UnitCRUD(1, model);
-                                if (data[0].IsSuccess == true)
-                                {
-                                    DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                                }
-                                if (data[0].IsExist == true)
-                                {
-                                    DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                                }
-                            }
-                        }
-                        if (btnval == "Update")
-                        {
-                            var data = con.UnitCRUD(3, model);
-                            if (data[0].IsSuccess == true)
-                            {
-                                DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                            }                   
+                            success = false,
+                            message = "Invalid operation."
+                        });
                     }
-                }
-                ViewBag.ButtonName = "Add";
+                    var data = con.UnitCRUD(btnval == "Add" ? 1 : 3, model);
 
-                return RedirectToAction("AddUnit", new { id = string.Empty });
+                    if (data == null || !data.Any())
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = "Unable to process the request."
+                        });
+                    }
+
+                    // ALREADY EXISTS
+                    if (data[0].Msg == "Already Exist")
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            isExist = true,
+                            message = string.IsNullOrWhiteSpace(data[0].Msg)
+                                ? "Unit already exists."
+                                : data[0].Msg
+                        });
+                    }
+
+                    // SUCCESS
+                    if (data[0].IsSuccess == true)
+                    {
+                        return Json(new
+                        {
+                            success = true,
+                            isExist = false,
+                            message = btnval == "Add"
+                                ? "Unit added successfully!"
+                                : "Unit updated successfully!",
+                            redirectUrl = Url.Action("AddUnit", "Master", new { id = "" })
+                        });
+                    }
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Unable to save the Unit."
+                    });
+                }              
             }
             catch (SqlException ex)
             {
@@ -2364,6 +2502,14 @@ namespace IHSDC.WebApp.Controllers
         {
             try
             {
+                if (Session["UserIntId"] == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Your session has expired. Please login again."
+                    });
+                }
                 TryValidateModel(model);
 
                 if (!ModelState.IsValid)
@@ -2385,41 +2531,67 @@ namespace IHSDC.WebApp.Controllers
                     return Json(new
                     {
                         success = false,
-                        message = "Please correct the error field.",
+                        message = "Please correct the highlighted fields.",
                         errors = errors
                     });
                 }
                 model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-                    if (btnval == "Add")
+                if (btnval != "Add" && btnval != "Update")
+                {
+                    return Json(new
                     {
+                        success = false,
+                        message = "Invalid operation."
+                    });
+                }
 
-                        var data = con.CategoryCRUD(2, model);
-                        if (data[0].IsSuccess == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                        }
-                        if (data[0].IsExist == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                        }
-                    }
-                    if (btnval == "Update")
+                if (btnval == "Update")
+                {
+                    model.CategoryId = Convert.ToInt32(
+                        RepositryManager.EncryptionManager.Decryption(id));
+                }
+           
+                var data = con.CategoryCRUD(btnval == "Add" ? 2 : 3, model);
+                if (data == null || !data.Any())
+                {
+                    return Json(new
                     {
-                        int item = Convert.ToInt32(RepositryManager.EncryptionManager.Decryption(id));
-                        model.CategoryId = item;
-                        var data = con.CategoryCRUD(3, model);
-                        if (data[0].IsSuccess == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                        success = false,
+                        message = "Unable to process the request."
+                    });
+                }
+                // ALREADY EXISTS
+                if (data[0].Msg == "Already Exist")
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        isExist = true,
+                        message = string.IsNullOrWhiteSpace(data[0].Msg)
+                            ? "Category already exists."
+                            : data[0].Msg
+                    });
+                }
 
-                        }
-                    }
-                
-                ViewBag.ButtonName = "Add";
+                // SUCCESS
+                if (data[0].IsSuccess == true)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        isExist = false,
+                        message = btnval == "Add"
+                            ? "Category added successfully!"
+                            : "Category updated successfully!",
+                        redirectUrl = Url.Action("AddCategory", "Master", new { id = "" })
+                    });
+                }
 
-                return RedirectToAction("AddCategory", new { id = string.Empty });
+                return Json(new
+                {
+                    success = false,
+                    message = "Unable to save the category."
+                });           
             }
             catch (SqlException ex)
             {
@@ -2599,6 +2771,14 @@ namespace IHSDC.WebApp.Controllers
         {
             try
             {
+                if (Session["UserIntId"] == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Your session has expired. Please login again."
+                    });
+                }
                 TryValidateModel(model);
                 if (!ModelState.IsValid)
                 {
@@ -2624,36 +2804,64 @@ namespace IHSDC.WebApp.Controllers
                     });
                 }
                 model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-                    if (btnval == "Add")
+                if (btnval != "Add" && btnval != "Update")
+                {
+                    return Json(new
                     {
+                        success = false,
+                        message = "Invalid operation."
+                    });
+                }
 
-                        var data = con.BranchCRUD(2, model);
-                        if (data[0].IsSuccess == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                if (btnval == "Update")
+                {
+                    model.BranchId = Convert.ToInt32(
+                        RepositryManager.EncryptionManager.Decryption(id));
+                }
 
-                        }
-                        if (data[0].IsExist == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                var data = con.BranchCRUD(btnval == "Add" ? 2 : 3, model);
 
-                        }
-                    }
-                    if (btnval == "Update")
+                if (data == null || !data.Any())
+                {
+                    return Json(new
                     {
-                        int item = Convert.ToInt32(RepositryManager.EncryptionManager.Decryption(id));
-                        model.BranchId = item;
-                        var data = con.BranchCRUD(3, model);
-                        if (data[0].IsSuccess == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                        success = false,
+                        message = "Unable to process the request."
+                    });
+                }
 
-                        }
-                    }
-                
-                ViewBag.ButtonName = "Add";
+                // ALREADY EXISTS
+                if (data[0].Msg == "Already Exist" && data[0].IsExist == false)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        isExist = true,
+                        message = string.IsNullOrWhiteSpace(data[0].Msg)
+                            ? "Branch already exists."
+                            : data[0].Msg
+                    });
+                }
 
-                return RedirectToAction("AddBranch", new { id = string.Empty });
+                // SUCCESS
+                if (data[0].IsSuccess == true)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        isExist = false,
+                        message = btnval == "Add"
+                            ? "Branch added successfully!"
+                            : "Branch updated successfully!",
+                        redirectUrl = Url.Action("AddBranch", "Master", new { id = "" })
+                    });
+                }
+
+                return Json(new
+                {
+                    success = false,
+                    message = "Unable to save the rank."
+                });              
             }
             catch (SqlException ex)
             {
@@ -2883,37 +3091,60 @@ namespace IHSDC.WebApp.Controllers
                             errors = errors
                         });
                     }
-                    if (btnval == "Add")
+                    if (btnval != "Add" && btnval != "Update")
+                    {
+                        return Json(new
                         {
-                            if (model.FolderControlId == 0)
-                            {
-                                var data = con.FolderControlPermissionCRUD(2, model);
-                                if (data[0].IsSuccess == true)
-                                {
-                                    DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                            success = false,
+                            message = "Invalid operation."
+                        });
+                    }
+                    var data = con.FolderControlPermissionCRUD(btnval == "Add" ? 2 : 3, model);
 
-                                }
-                                if (data[0].IsExist == true)
-                                {
-                                    DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                                }
-                            }
-                        }
-                        if (btnval == "Update")
+                    if (data == null || !data.Any())
+                    {
+                        return Json(new
                         {
-                            var data = con.FolderControlPermissionCRUD(3, model);
-                            if (data[0].IsSuccess == true)
-                            {
-                                DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                            success = false,
+                            message = "Unable to process the request."
+                        });
+                    }
 
-                            }
-                        }
-                    
+                    // ALREADY EXISTS
+                    if (data[0].Msg == "Already Exist" && data[0].IsExist == false)
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            isExist = true,
+                            message = string.IsNullOrWhiteSpace(data[0].Msg)
+                                ? "Folder control already exists."
+                                : data[0].Msg
+                        });
+                    }
+
+                    // SUCCESS
+                    if (data[0].IsSuccess == true)
+                    {
+                        return Json(new
+                        {
+                            success = true,
+                            isExist = false,
+                            message = btnval == "Add"
+                                ? "Folder control added successfully!"
+                                : "Folder control updated successfully!",
+                            redirectUrl = Url.Action("AddFolderControl", "Master", new { id = "" })
+                        });
+                    }
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Unable to save the folder control."
+                    });
+
                 }
-                ViewBag.ButtonName = "Add";
-
-                return RedirectToAction("AddFolderControl", new { id = string.Empty });
+               
             }
             catch (SqlException ex)
             {
@@ -3121,40 +3352,58 @@ namespace IHSDC.WebApp.Controllers
                     }
 
                     model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-                    if (btnval == "Add")
+                    if (btnval != "Add" && btnval != "Update")
                     {
-                        if (model.TypeOfConfId == 0)
+                        return Json(new
                         {
-                            var data = con.TypeofConfCRUD(2, model);
-                            if (data[0].IsSuccess == true)
-                            {
-                                DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                            }
-                            if (data[0].IsExist == true)
-                            {
-                                DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                            }
-                        }
-
+                            success = false,
+                            message = "Invalid operation."
+                        });
                     }
-                    if (btnval == "Update")
-                    {
-                        model.UserId = Convert.ToInt32(SessionManager.UserIntId);
-                        var data = con.TypeofConfCRUD(3, model);
-                        if (data[0].IsSuccess == true)
-                        {
-                            DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
+                    var data = con.TypeofConfCRUD(btnval == "Add" ? 2 : 3, model);
 
-                        }
+                    if (data == null || !data.Any())
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = "Unable to process the request."
+                        });
                     }
 
-                }
+                    // ALREADY EXISTS
+                    if (data[0].Msg == "Already Exist" && data[0].IsExist == false)
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            isExist = true,
+                            message = string.IsNullOrWhiteSpace(data[0].Msg)
+                                ? "Type of conf already exists."
+                                : data[0].Msg
+                        });
+                    }
 
-                ViewBag.ButtonName = "Add";
+                    // SUCCESS
+                    if (data[0].IsSuccess == true)
+                    {
+                        return Json(new
+                        {
+                            success = true,
+                            isExist = false,
+                            message = btnval == "Add"
+                                ? "Type of conf added successfully!"
+                                : "Type of conf updated successfully!",
+                            redirectUrl = Url.Action("AddTypeofConf", "Master", new { id = "" })
+                        });
+                    }
 
-                return RedirectToAction("AddTypeofConf", new { id = string.Empty });
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Unable to save the conf."
+                    });
+                }              
             }
             catch (SqlException ex)
             {

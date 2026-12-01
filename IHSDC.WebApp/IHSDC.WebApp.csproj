@@ -1302,6 +1302,7 @@
     <Content Include="DevelopersJs\EditUser.js" />
     <Content Include="DevelopersJs\EncryptePayload.js" />
     <Content Include="DevelopersJs\Error.js" />
+    <Content Include="DevelopersJs\HelpPdf.js" />
     <Content Include="DevelopersJs\InboxNoting.js" />
     <Content Include="DevelopersJs\InboxNotingFwd.js" />
     <Content Include="DevelopersJs\Layout.js" />

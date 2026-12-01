@@ -174,49 +174,7 @@ $(document).ready(function () {
 
     }
 
-    function AddConfirmation(obj, ActionName, Submit) {
-        event.preventDefault();
-        let $form = $(this).closest("form");
-        if (messaget == "Add") {
-            swal({
-                title: "Please Confirm",
-                text: "",
-                type: "warning",
-
-                showCancelButton: true,
-                cancelButtonText: "Cancel",
-                cancelButtonColor: "#FF0000",
-                confirmButtonColor: "#DD6B55",
-                confirmButtonText: "Yes, Add",
-
-                closeOnCancel: true,
-                closeOnConfirm: false
-            },
-                function (isConfirm) {
-                    if (isConfirm) {
-                        $('form').submit();
-                    }
-                });
-        } else {
-            swal({
-                title: "Please Confirm",
-                text: "",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#DD6B55",
-                confirmButtonText: "Yes, Update",
-                cancelButtonText: "Cancel",
-
-                closeOnConfirm: false,
-                closeOnCancel: true
-            },
-                function (isConfirm) {
-                    if (isConfirm) {
-                        $('form').submit();
-                    }
-                });
-        }
-    }
+   
 
 $(document).ready(function () {
     $("#policyForm").on("submit", async function (e) {
@@ -244,11 +202,7 @@ $(document).ready(function () {
 
     let id = $("#id").val();
     let oldid = $("#oldid").val();
-    console.log("Payload:", payload);
-    console.log("JSON:", jsonData);
-    console.log("Encrypted:", encrypted);
-    console.log("ID:", id);
-    console.log("Button:", buttonName);
+  
 
     swal({
         title: "Are you sure?",
@@ -269,7 +223,7 @@ $(document).ready(function () {
                 $.ajax({
                     url: '/Master/AddPolicy',
                     type: 'POST',
-
+                    dataType: "json",
                     data: {
                         Request: encrypted,
                       
@@ -282,7 +236,20 @@ $(document).ready(function () {
                     },
 
                     success: function (response) {
-                        console.log(response);
+                        // ALREADY EXISTS
+                        if (response.isExist === true) {
+
+                            swal({
+                                title: "Already Exists!",
+                                text: response.message || "Folder already exists.",
+                                type: "warning",
+                                confirmButtonColor: "#DD6B55",
+                                confirmButtonText: "OK",
+                                closeOnConfirm: true
+                            });
+
+                            return;
+                        }
                         // SERVER-SIDE VALIDATION ERROR
                         if (response && response.success === false) {
 
@@ -305,7 +272,7 @@ $(document).ready(function () {
 
                         swal({
                             title: "",
-                            text: buttonName === "Add" ? "Add successfully" : "Update successfully",
+                            text: response.message,
                             type: "success",
                             confirmButtonColor: "#DD6B55",
                             confirmButtonText: "OK",

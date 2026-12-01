@@ -1,5 +1,5 @@
 ﻿
-    let messaget = '@ViewBag.ButtonName';
+   
 
     $('#spnCorpsId').change(function () {
         $("#CorpsId").val($('#spnCorpsId').val());
@@ -114,7 +114,7 @@ $(document).ready(function () {
                 url: '/Master/AddUnit',
 
                 type: 'POST',
-
+                dataType: "json",
                 data: {
 
                     Request: encrypted,
@@ -129,7 +129,20 @@ $(document).ready(function () {
 
                 success: function (response) {
 
-                    console.log("Server Response:", response);
+                    // ALREADY EXISTS
+                    if (response.isExist === true) {
+
+                        swal({
+                            title: "Already Exists!",
+                            text: response.message || "Corps already exists.",
+                            type: "warning",
+                            confirmButtonColor: "#DD6B55",
+                            confirmButtonText: "OK",
+                            closeOnConfirm: true
+                        });
+
+                        return;
+                    }
                     // SERVER-SIDE VALIDATION ERROR
                     if (response && response.success === false) {
 
@@ -154,10 +167,8 @@ $(document).ready(function () {
 
                         title: "",
 
-                        text:
-                            buttonName === "Add"
-                                ? "Added successfully!"
-                                : "Updated successfully!",
+                        text: response.message,
+                            
 
                         type: "success",
 

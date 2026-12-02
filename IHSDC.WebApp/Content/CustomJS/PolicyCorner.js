@@ -358,13 +358,13 @@ $('.PolicyModelOpen').on('click', function (e) {
 
 window.addEventListener("keydown", function (e) {
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-        e.preventDefault();
+       // e.preventDefault();
     }
 });
 
 window.addEventListener("wheel", function (e) {
 
-    e.preventDefault();
+    //e.preventDefault();
 });
 
        
@@ -386,10 +386,6 @@ let marquee = document.getElementById('marquee');
         this.start();
     });
 
-let message = '@message';
-let messageStatus = '@messageStatus';
-let messagemidStatus = '@messagemidStatus ';
-    if (message)
-        sweetAlert(message, messagemidStatus, messageStatus);
+
 
 

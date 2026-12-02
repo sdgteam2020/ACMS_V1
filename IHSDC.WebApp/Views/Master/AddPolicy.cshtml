@@ -27,7 +27,9 @@
 <div class="container">
     @using (Html.BeginForm("AddPolicy", "Master", FormMethod.Post, new { id = "policyForm", enctype = "multipart/form-data" }))
     {
-
+        <input type="hidden" id="hdnMessage" value="@message" />
+        <input type="hidden" id="hdnMessageStatus" value="@messageStatus" />
+        <input type="hidden" id="hdnMessagemidStatus" value="@messagemidStatus" />
         <div class="card-body card-shadow">
             <h3 class="heading-center">
                 Folder
@@ -165,14 +167,14 @@
 
 
 
-                        @Html.TextBoxFor(m => m.Upload, new { type = "file",id= "files", accept = ".pdf,application/pdf", multiple = "multiple", @autocomplete = "off" })
+                        @Html.TextBoxFor(m => m.Upload, new { type = "file", id = "files", accept = ".pdf,application/pdf", multiple = "multiple", @autocomplete = "off" })
                         @Html.ValidationMessageFor(model => model.Upload, "", new { @class = "text-danger" })
                         <span id="fileError" class="text-danger"></span>
-                       
+
                         <button type="submit" class="btn btn-primary font-bold">
                             Upload
                         </button>
-                       
+
                         <hr />
                     </div>
 
@@ -203,7 +205,7 @@
 </div>
 
 
-<script src="@Url.Content("~/scripts/jquery-3.3.1.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
+
 <script src="@Url.Content("~/Content/CustomJS/DeleteConfirmation.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
 <script src="@Url.Content("~/Content/css/sweetalert.min.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
 <link href="@Url.Content("~/Content/css/sweetalert.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
@@ -211,7 +213,7 @@
 <script src="@Url.Content("~/Scripts/bootstrap-multiselect.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
 <link href="@Url.Content("~/Content/css/bootstrap-multiselect.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
 <link href="@Url.Content("~/NewContent/SearchDate/dataTables.dataTables.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
-<script src="@Url.Content("~/NewContent/SearchDate/jquery-3.7.1.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
+@*<script src="@Url.Content("~/NewContent/SearchDate/jquery-3.7.1.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>*@
 <script src="@Url.Content("~/NewContent/SearchDate/moment.min.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
 
 <div class="modal" id="DocuLog">

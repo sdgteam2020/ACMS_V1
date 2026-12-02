@@ -122,7 +122,7 @@ namespace IHSDC.WebApp.Controllers
                     });
                 }
 
-                InboxCRUD model = AESEncrytDecry.DecryptAESWithDTO<InboxCRUD>(
+                DeleteSentDTO model = AESEncrytDecry.DecryptAESWithDTO<DeleteSentDTO>(
                     Request,
                     session.Salt);
                 if (model == null)
@@ -137,7 +137,10 @@ namespace IHSDC.WebApp.Controllers
                 {
                     if (TryValidateModel(model))
                     {
-                        var data = con.RevertMailCRUD(2, model);
+                        InboxCRUD finalmodel = new InboxCRUD();
+                        finalmodel.Ord = model.Ord;
+                        finalmodel.FwdId = model.FwdId;
+                        var data = con.RevertMailCRUD(2, finalmodel);
                         if (data[0].IsSuccess == true)
                         {
                             return Json(new { success = true, Msg = data[0].Msg });
@@ -147,6 +150,11 @@ namespace IHSDC.WebApp.Controllers
                             return Json(new { success = false, Msg = data[0].Msg });
                         }
                     }
+                    else
+                    {
+                        return Json(new { success = false, Msg = "Invalid Request!" });
+                    }
+
                 }
                 return RedirectToAction("AddSentBox");
             }

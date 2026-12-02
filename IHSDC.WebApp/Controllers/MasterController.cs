@@ -106,7 +106,8 @@ namespace IHSDC.WebApp.Controllers
                     {
                         System.IO.File.Delete(Filename);
                     }
-                    TempData["message"] = "File Deleted Successfully";
+                   
+                    DisplayMessage("Delete Succussfully!", "", "s");
                 }
                 catch { }
                 return RedirectToAction("AddPolicy", new { id = string.Empty });
@@ -228,7 +229,9 @@ namespace IHSDC.WebApp.Controllers
                         if (!string.Equals(extension, ".pdf",
                             StringComparison.OrdinalIgnoreCase))
                         {
-                            TempData["message"] = "Only PDF files are allowed.";
+                       
+                            DisplayMessage("Only PDF files are allowed.", "", "s");
+                          
                             return RedirectToAction("AddPolicy",
                                 new { id = string.Empty });
                         }
@@ -236,9 +239,8 @@ namespace IHSDC.WebApp.Controllers
                         // Validate file size
                         if (file.ContentLength > maxFileSize)
                         {
-                            TempData["message"] =
-                                "File size should not exceed 5 MB.";
-
+                            
+                            DisplayMessage("File size should not exceed 5 MB.", "", "s");
                             return RedirectToAction("AddPolicy",
                                 new { id = string.Empty });
                         }
@@ -253,7 +255,8 @@ namespace IHSDC.WebApp.Controllers
                         if (bytesRead != 5 ||
                             Encoding.ASCII.GetString(pdfSignature) != "%PDF-")
                         {
-                            TempData["message"] = "Invalid PDF file.";
+                           
+                            DisplayMessage("Invalid PDF file.", "", "s");
                             return RedirectToAction("AddPolicy",
                                 new { id = string.Empty });
                         }
@@ -309,8 +312,8 @@ namespace IHSDC.WebApp.Controllers
 
                     DependencyResolver.SetResolver(
                         new MyDependencyResolver(DocPathServices));
-
-                    TempData["message"] = "Files uploaded successfully.";
+                    DisplayMessage("Files uploaded successfully.", "", "s");
+                 
                 }
 
                 return RedirectToAction("AddPolicy",

@@ -250,8 +250,14 @@ namespace IHSDC.WebApp.Models
 
         public IList<InboxCRUD> ILInboxCRUD { get; set; }
     }
-   
-    public class InboxCRUD : ACCCommon
+    public class DeleteSentDTO
+    {
+        [Required]
+        public int Ord { get; set; }
+        [Required]
+        public int FwdId { get; set; }
+    }
+        public class InboxCRUD : ACCCommon
     {
         public int ConfId { get; set; }
         public string Conf { get; set; }

@@ -144,7 +144,7 @@ $(document).ready(function () {
         }
     }
 
-        let messaget = '@ViewBag.ButtonName';
+       
 
     $(".OrderbyId").off("click").click(function () {
         let orderby = $(this).closest("td").find(".spnOrderbyId").html();
@@ -173,6 +173,12 @@ $(document).ready(function () {
 
 
     }
+
+var message = $("#hdnMessage").val();
+var messageStatus = $("#hdnMessageStatus").val();
+var messagemidStatus = $("#hdnMessagemidStatus").val();
+if (message)
+    sweetAlert(message, messagemidStatus, messageStatus);
 
    
 

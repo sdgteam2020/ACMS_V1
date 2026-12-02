@@ -17,7 +17,7 @@
 }
 <head>
     <link href="@Url.Content("~/DeveloperCSS/Sent.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
-    <script src="@Url.Content("~/Content/css/SweetAlert2.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>  
+
 </head>
 <div class="container">
     <div class="card">
@@ -30,204 +30,201 @@
 
             </div>
         </div>
-       
-      
-      
+
+
+
         @using (Html.BeginForm("AddSentBox", "Sent", FormMethod.Post, new { enctype = "multipart/form-data" }))
         {
 
-          <div class="card-body custom-card-body">
-              <input type="hidden" class="d-none" id="txtwaterMark" value=@Html.Raw(Json.Encode(watermarkText)) />
+            <div class="card-body custom-card-body">
+                <input type="hidden" class="d-none" id="txtwaterMark" value=@Html.Raw(Json.Encode(watermarkText)) />
 
-              <div class="row">
-                  <div class="col-md-12">
-                      <div class="table-responsive">
-                          <table class="table border border-purple table-striped no-footer dataTable table-hover" id="Inbox">
-                              <thead class="bg-info text-white">
-                                  <tr>
-                                      <th>S/No</th>
-                                      <th>AP Id</th>
-                                      <th>Conf Title</th>
-                                      <th>Sponsor</th>
-                                      <th>Agenda Pt Title</th>
-                                      <th>Nodal Branch</th>
-                                      <th>Category (Organizer)</th>
-                                      <th>Sent To</th>
-                                      <th>Sent On</th>
-                                      <th>Read Status</th>
-                                      <th>Action</th>
-                                      <th class="d-none"></th>
-                                      <th class="d-none"></th>
-                                      @if (SessionManager.RoleId == enum1.GSO1)
-                                      {
-                                          <th>Change Nodal</th>
-                                      }
-                                      <th></th>
-                                      <th></th>
-                                  </tr>
-                              </thead>
-                              <tbody id="tbody">
-                                  @if (ViewBag.count > 0)
-                                  {
-                                      foreach (var item in Model.ILInboxCRUD)
-                                      {
-                                          <tr class="@((item.IsRead == 0) ? "row-white" : "row-light")">
-                                              <td>
-                                                  @{ sno++; }
-                                                  @sno
-                                              </td>
-                                              <td>
-                                                  @Html.DisplayFor(modelItem => item.Inbox_ID)
-                                              </td>
-                                              <td>
-                                                  <div class="RefLetter-container">
-                                                      @Html.DisplayFor(modelItem => item.Conf)
-                                                      <div class="RefLetter">
-                                                          @Html.DisplayFor(modelItem => item.RefLetter)
-                                                      </div>
-                                                  </div>
-                                              </td>
-                                              <td>
-                                                  @Html.DisplayFor(modelItem => item.SponsorName)
-                                              </td>
-                                              <td>
-                                                  @Html.DisplayFor(modelItem => item.Title)
-                                              </td>
-                                              <td>
-                                                  @Html.DisplayFor(modelItem => item.BranchName)
-                                              </td>
-                                              <td>
-                                                  @Html.DisplayFor(modelItem => item.CategoryName)
-                                              </td>
-                                              <td>
-                                                  @Html.DisplayFor(modelItem => item.SentTo)
-                                              </td>
-                                              <td>
-                                                  @Html.DisplayFor(modelItem => item.SentOn)
-                                              </td>
-                                              <td>
-                                                  @if (item.IsRead == 0)
-                                                  {
-                                                      <button class="btn custom-unread-btn" disabled>Unread</button>
-                                                  }
-                                                  else
-                                                  {
-                                                      <button class="btn custom-read-btn" disabled>Read</button>
-                                                  }
-                                              </td>
-                                              <td>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table class="table border border-purple table-striped no-footer dataTable table-hover" id="Inbox">
+                                <thead class="bg-info text-white">
+                                    <tr>
+                                        <th>S/No</th>
+                                        <th>AP Id</th>
+                                        <th>Conf Title</th>
+                                        <th>Sponsor</th>
+                                        <th>Agenda Pt Title</th>
+                                        <th>Nodal Branch</th>
+                                        <th>Category (Organizer)</th>
+                                        <th>Sent To</th>
+                                        <th>Sent On</th>
+                                        <th>Read Status</th>
+                                        <th>Action</th>
+                                        <th class="d-none"></th>
+                                        <th class="d-none"></th>
+                                        @if (SessionManager.RoleId == enum1.GSO1)
+                                        {
+                                            <th>Change Nodal</th>
+                                        }
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody">
+                                    @if (ViewBag.count > 0)
+                                    {
+                                        foreach (var item in Model.ILInboxCRUD)
+                                        {
+                                            <tr class="@((item.IsRead == 0) ? "row-white" : "row-light")">
+                                                <td>
+                                                    @{ sno++; }
+                                                    @sno
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.Inbox_ID)
+                                                </td>
+                                                <td>
+                                                    <div class="RefLetter-container">
+                                                        @Html.DisplayFor(modelItem => item.Conf)
+                                                        <div class="RefLetter">
+                                                            @Html.DisplayFor(modelItem => item.RefLetter)
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.SponsorName)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.Title)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.BranchName)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.CategoryName)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.SentTo)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.SentOn)
+                                                </td>
+                                                <td>
+                                                    @if (item.IsRead == 0)
+                                                    {
+                                                        <button class="btn custom-unread-btn" disabled>Unread</button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button class="btn custom-read-btn" disabled>Read</button>
+                                                    }
+                                                </td>
+                                                <td>
 
-                                                  @if (item.IsRead == 0)
-                                                  {
-                                                      <a href="javascript:void(0);"
-                                                         class="btnMailRevert"
-                                                         data-id="@item.Ord"
-                                                         data-fid="@item.FwdId"
-                                                         data-action="@Url.Action("AddSentBox", "Sent")"
-                                                         data-title="Do you want to Delete"
-                                                         data-submit="AddSentBox">
+                                                    @if (item.IsRead == 0)
+                                                    {
+                                                        <a class="btnMailRevert"
+                                                           data-id="@item.Ord"
+                                                           data-fid="@item.FwdId"
+                                                           data-action="@Url.Action("AddSentBox", "Sent")"
+                                                           data-title="Do you want to Delete"
+                                                           data-submit="AddSentBox">
 
-                                                          <i class="fa fa-trash-alt custom-delete-icon" aria-hidden="true"></i>
+                                                            <i class="fa fa-trash-alt custom-delete-icon" aria-hidden="true"></i>
 
-                                                      </a>
+                                                        </a>
 
-                                                  }
-                                              </td>
-                                              <td class="d-none"><span class="Forword_Id">@Html.DisplayFor(modelItem => item.FwdId)</span></td>
-                                              <td class="d-none"><span class="Schedule_ID">@Html.DisplayFor(modelItem => item.Schedule_ID)</span></td>
+                                                    }
+                                                </td>
+                                                <td class="d-none"><span class="Forword_Id">@Html.DisplayFor(modelItem => item.FwdId)</span></td>
+                                                <td class="d-none"><span class="Schedule_ID">@Html.DisplayFor(modelItem => item.Schedule_ID)</span></td>
 
-                                              @if (SessionManager.RoleId == enum1.GSO1)
-                                              {
-                                                  <td>
-                                                      @if (item.Ord == 1)
-                                                      {
+                                                @if (SessionManager.RoleId == enum1.GSO1)
+                                                {
+                                                    <td>
+                                                        @if (item.Ord == 1)
+                                                        {
 
-                                                          <button type="button" data-toggle="modal" data-target="#changenodalPopup" id="btnChangeNodal" class="changenodal btnChangeNodal">
-                                                          </button>
-                                                      }
-                                                  </td>
-                                              }
-                                              <td>
-                                                  @if (!string.IsNullOrEmpty(item.UploadPath))
-                                                  {
-                                                      <a href="@Url.Action("DownloadAgendaWithWatermark", "ACC", new { title = IHSDC.WebApp.RepositryManager.EncryptionManager.Encryption(item.Title.ToString()),path = IHSDC.WebApp.RepositryManager.EncryptionManager.Encryption(item.UploadPath.ToString()),ConfId = IHSDC.WebApp.RepositryManager.EncryptionManager.Encryption(item.ConfId.ToString()) })" target="_blank">
-                                                          <div class="pdf">
-                                                          </div>
-                                                      </a>
-                                                  }
-                                                  else
-                                                  {
+                                                            <button type="button" data-toggle="modal" data-target="#changenodalPopup" id="btnChangeNodal" class="changenodal btnChangeNodal">
+                                                            </button>
+                                                        }
+                                                    </td>
+                                                }
+                                                <td>
+                                                    @if (!string.IsNullOrEmpty(item.UploadPath))
+                                                    {
+                                                        <a href="@Url.Action("DownloadAgendaWithWatermark", "ACC", new { title = IHSDC.WebApp.RepositryManager.EncryptionManager.Encryption(item.Title.ToString()),path = IHSDC.WebApp.RepositryManager.EncryptionManager.Encryption(item.UploadPath.ToString()),ConfId = IHSDC.WebApp.RepositryManager.EncryptionManager.Encryption(item.ConfId.ToString()) })" target="_blank">
+                                                            <div class="pdf">
+                                                            </div>
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
 
-                                                  }
-                                              </td>
-                                              <td>
-                                                  @if (!string.IsNullOrEmpty(item.WordFile))
-                                                  {
-                                                      <a href="@Url.Content(item.WordFile)" target="_blank" download="@item.AmendWordFileName">
-                                                          <div class="word">
-                                                          </div>
-                                                      </a>
-                                                  }
-                                                  else
-                                                  {
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (!string.IsNullOrEmpty(item.WordFile))
+                                                    {
+                                                        <a href="@Url.Content(item.WordFile)" target="_blank" download="@item.AmendWordFileName">
+                                                            <div class="word">
+                                                            </div>
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
 
-                                                  }
-                                              </td>
-                                          </tr>
-                                      }
-                                  }
-                                  else
-                                  {
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
 
-                                  }
-                              </tbody>
-                          </table>
+                                    }
+                                </tbody>
+                            </table>
 
-                      </div>
-                  </div>
-              </div>
-          </div>
-        }
-    </div>
-    </div>
-
-    @using (Html.BeginForm("ChangeNodal", "Sent", FormMethod.Post, new { enctype = "multipart/form-data", id = "myForm1" }))
-    {
-        @Html.HiddenFor(m => m.ForwardID)
-        <div class="modal fade" id="changenodalPopup" tabindex="-1" role="dialog" aria-labelledby="changenodalPopupLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
-                <div class="modal-content custom-modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="changenodalPopupLabel">Change Nodal</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <label for="forwardTo"><b>Select Nodal Branch(To):</b></label>
-                        @Html.DropDownListFor(m => m.NodalId, (new IHSDC.WebApp.Models.MasterModels()).LoadNodal(Model.Schedule_ID, Model.Inbox_ID), "--Select Nodal --", new { @data_show_subtext = "true", @class = "select form-control dropdownselect custom-nodal-dropdown", @data_live_search = "true", @required = true, @id = "NodalId1" })
-                    </div>
-                    <div class="modal-footer">
-                        <button type="submit" class="btn btn-success saveChangenodal">Change</button>
-                        <button type="button" id="closefwd" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        }
+    </div>
+</div>
 
-    }
-    <script src="@Url.Content("~/Scripts/jquery-3.3.1.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
-    <script src="@Url.Content("~/Content/CustomJS/GEBSubmit.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
-    <script src="@Url.Content("~/Content/CustomJS/DeleteConfirmation.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
-    <script src="@Url.Content("~/Content/CustomJS/AddUpdateFilter.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
-    <script src="@Url.Content("~/Content/CustomJS/AviatorJS.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
-    <script src="@Url.Content("~/Content/css/sweetalert.min.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
-    <link href="@Url.Content("~/Content/css/sweetalert.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
-    <script src="@Url.Content("~/DevelopersJs/EncryptePayload.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
-  
-    <script src="@Url.Content("~/DevelopersJs/Sent.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
-    @section Scripts {
-        @Scripts.Render("~/bundles/jqueryui")
-        @Styles.Render("~/Content/cssjqryUi")    
-    }
+@using (Html.BeginForm("ChangeNodal", "Sent", FormMethod.Post, new { enctype = "multipart/form-data", id = "myForm1" }))
+{
+    @Html.HiddenFor(m => m.ForwardID)
+    <div class="modal fade" id="changenodalPopup" tabindex="-1" role="dialog" aria-labelledby="changenodalPopupLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="changenodalPopupLabel">Change Nodal</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <label for="forwardTo"><b>Select Nodal Branch(To):</b></label>
+                    @Html.DropDownListFor(m => m.NodalId, (new IHSDC.WebApp.Models.MasterModels()).LoadNodal(Model.Schedule_ID, Model.Inbox_ID), "--Select Nodal --", new { @data_show_subtext = "true", @class = "select form-control dropdownselect custom-nodal-dropdown", @data_live_search = "true", @required = true, @id = "NodalId1" })
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success saveChangenodal">Change</button>
+                    <button type="button" id="closefwd" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+<script src="@Url.Content("~/Content/css/sweetalert.min.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
+<link href="@Url.Content("~/Content/css/sweetalert.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
+<script src="@Url.Content("~/Content/CustomJS/GEBSubmit.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
+<script src="@Url.Content("~/Content/CustomJS/DeleteConfirmation.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
+<script src="@Url.Content("~/Content/CustomJS/AddUpdateFilter.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
+<script src="@Url.Content("~/DevelopersJs/EncryptePayload.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
+
+<script src="@Url.Content("~/DevelopersJs/Sent.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryui")
+    @Styles.Render("~/Content/cssjqryUi")
+}
 

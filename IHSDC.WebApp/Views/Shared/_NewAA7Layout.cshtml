@@ -133,10 +133,10 @@
     <div id="wrapper" class="aj1">
         <!-- Sidebar -->
         <ul class="aj sidebar navbar-nav text-light toggled" id="myTab">
-
+            
             @if (!Request.IsAuthenticated)
             {
-              <a href="@Url.Action("LocalLogout", "Account")">Logout</a>
+                Response.Redirect(Url.Action("LocalLogout", "Account"));
             }
             @if (Request.IsAuthenticated && (string.IsNullOrEmpty(SessionManager.Active.ToString()) || SessionManager.Active.ToString() != "0"))
             {

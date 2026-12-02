@@ -136,6 +136,7 @@ $(document).on("click", ".btnMailRevert", function (e) {
 });
 
 function MailRevertConfirmation(encrypted) {
+    debugger;
     swal({
         title: "Do you want to delete!",
         text: "",
@@ -158,9 +159,20 @@ function MailRevertConfirmation(encrypted) {
                     },
                     success: function (response) {
                         if (response.success) {
-                            swal(response.Msg, "", "success");
-                            window.location.href =
-                                '/Sent/AddSentBox';
+                            swal({
+                                title: "",
+                                text: response.Msg,
+                                type: "success",
+                                confirmButtonColor: "#DD6B55",
+                                confirmButtonText: "OK",
+                                closeOnConfirm: true
+                            }, function () {
+
+                                window.location.href = '/Sent/AddSentBox';
+
+
+                            });
+                           
                         }
                         else
                         {

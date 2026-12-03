@@ -226,7 +226,7 @@ namespace IHSDC.WebApp.Controllers
                     });
                 }
 
-                InboxCRUD model = AESEncrytDecry.DecryptAESWithDTO<InboxCRUD>(
+                ChangeNodalDTO model = AESEncrytDecry.DecryptAESWithDTO<ChangeNodalDTO>(
                     Request,
                     session.Salt);
                 if (model == null)
@@ -241,7 +241,10 @@ namespace IHSDC.WebApp.Controllers
                 {
                     if (TryValidateModel(model))
                     {
-                        var data = con.ForwardCRUD(4, model);
+                        InboxCRUD finalmodel = new InboxCRUD();
+                        finalmodel.ForwardID = model.ForwardID;
+                        finalmodel.NodalId = model.NodalId;
+                        var data = con.ForwardCRUD(4, finalmodel);
                         if (data[0].IsSuccess == true)
                         {
                             DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);

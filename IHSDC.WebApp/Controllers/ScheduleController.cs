@@ -396,12 +396,7 @@ namespace IHSDC.WebApp.Controllers
                 model.ScheduleId = item;
                 model.StatusName = StatusName;
                 var data = con.ScheduleLetter_CRUD(8, model);
-                var allowedIds = model.ILScheduleLetter
-              .Select(x => x.ScheduleId)
-               .Distinct()
-               .ToArray();
-
-                Session["AllowScheduleId"] = allowedIds;
+             
                 if (data[0].IsSuccess == true)
                 {
                     DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);

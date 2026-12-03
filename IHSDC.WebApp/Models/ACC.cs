@@ -327,6 +327,13 @@ namespace IHSDC.WebApp.Models
 
         public IList<APSupportingDocu> ILAPSupportingDocu { get; set; }
     }
+    public class ChangeNodalDTO
+    {
+        [Required]
+        public int ForwardID { get; set; }
+        [Required]
+        public int NodalId { get; set; }
+    }
     public class CloseAgendaModel
     {
         [Required(ErrorMessage = "Please enter CloseReason.")]

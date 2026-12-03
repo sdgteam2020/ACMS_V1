@@ -11,6 +11,7 @@ using System.Text;
 using System.Web;
 using System.Web.Mvc;
 using static IHSDC.WebApp.Filters.CustomFilters;
+using static iText.StyledXmlParser.Jsoup.Select.Evaluator;
 
 namespace IHSDC.WebApp.Controllers
 {
@@ -44,6 +45,7 @@ namespace IHSDC.WebApp.Controllers
                 {
                     return RedirectToAction("Login", "Account");
                 }
+                
                 //watermark dataTable
                 var ipAddress = ClientIPAddress.GetIPAddress();
                 var currentDatetime = DateTime.Now.ToString("dd-MM-yyyy HH:mm:ss");
@@ -55,7 +57,12 @@ namespace IHSDC.WebApp.Controllers
                 model1.ILInboxCRUD = data1;
                 ViewBag.count = model1.ILInboxCRUD.Count;
 
+                var allowedIds = model1.ILInboxCRUD
+             .Select(x => x.FwdId)
+                .Distinct()
+               .ToArray();
 
+                Session["AllowScheduleId"] = allowedIds;
                 #region For Unread AP Count
                 InboxCRUD CntInbox = new InboxCRUD();
                 var Cnt = con.CreateAPCRUD(10, CntInbox);
@@ -108,7 +115,10 @@ namespace IHSDC.WebApp.Controllers
         {
             try
             {
-              
+                if (Session["UserIntId"] == null)
+                {
+                    return RedirectToAction("Login", "Account");
+                }
                 var session = SessionHeplers.GetObject<DtoSessions>(
                  System.Web.HttpContext.Current.Session,
                  "Token");
@@ -132,6 +142,13 @@ namespace IHSDC.WebApp.Controllers
                         success = false,
                         message = "Invalid request."
                     });
+                }
+
+                if (Session["AllowScheduleId"] != null && !CommonHelper.HasScheduleAccess(model.FwdId))
+                {
+                    Response.StatusCode = 403;
+                    Response.TrySkipIisCustomErrors = true;
+                    return View("~/Views/Error/AccessDenied.cshtml");
                 }
                 else
                 {

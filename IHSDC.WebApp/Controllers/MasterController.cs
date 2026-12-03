@@ -369,6 +369,17 @@ namespace IHSDC.WebApp.Controllers
                 {
                     return RedirectToAction("Login", "Account");
                 }
+                if (!string.IsNullOrEmpty(id))
+                {
+                    int EditId = Convert.ToInt32(RepositryManager.EncryptionManager.Decryption(id));
+
+                    if (Session["AllowScheduleId"] != null && !CommonHelper.HasScheduleAccess(EditId))
+                    {
+                        Response.StatusCode = 403;
+                        Response.TrySkipIisCustomErrors = true;
+                        return View("~/Views/Error/AccessDenied.cshtml");
+                    }
+                }
                 ViewBag.ButtonName = "Add";
                 PolicyCRUD model = new PolicyCRUD();
                 if (id != null && id != string.Empty)
@@ -397,6 +408,12 @@ namespace IHSDC.WebApp.Controllers
                     ViewBag.UnReadMsg = 0;
                 }
                 #endregion
+                var allowedIds = model.ILPolicyCRUD
+             .Select(x => x.PolicyId)
+              .Distinct()
+              .ToArray();
+
+                Session["AllowScheduleId"] = allowedIds;
                 return View(model);
             }
             catch (SqlException ex)
@@ -550,7 +567,7 @@ namespace IHSDC.WebApp.Controllers
                             redirectUrl = Url.Action("AddPolicy", "Master", new { id = "" })
                         });
                     }
-
+                    Session.Remove("AllowScheduleId");
                     return Json(new
                     {
                         success = false,
@@ -2974,6 +2991,17 @@ namespace IHSDC.WebApp.Controllers
                 {
                     return RedirectToAction("Login", "Account");
                 }
+                if (!string.IsNullOrEmpty(id))
+                {
+                    int EditId = Convert.ToInt32(RepositryManager.EncryptionManager.Decryption(id));
+
+                    if (Session["AllowScheduleId"] != null && !CommonHelper.HasScheduleAccess(EditId))
+                    {
+                        Response.StatusCode = 403;
+                        Response.TrySkipIisCustomErrors = true;
+                        return View("~/Views/Error/AccessDenied.cshtml");
+                    }
+                }
                 ViewBag.ButtonName = "Add";
               
                 FolderControlPermissionCRUD model = new FolderControlPermissionCRUD();
@@ -3001,6 +3029,12 @@ namespace IHSDC.WebApp.Controllers
                 ViewBag.count = model.ILFolderControlPermissionCRUD.Count();
 
                 ViewBag.userintid = model.UserId = Convert.ToInt32(SessionManager.UserIntId);
+                var allowedIds = model.ILFolderControlPermissionCRUD
+             .Select(x => x.FolderControlId)
+              .Distinct()
+              .ToArray();
+
+                Session["AllowScheduleId"] = allowedIds;
                 return View(model);
             }
             catch (SqlException ex)
@@ -3137,15 +3171,17 @@ namespace IHSDC.WebApp.Controllers
                                 ? "Folder control added successfully!"
                                 : "Folder control updated successfully!",
                             redirectUrl = Url.Action("AddFolderControl", "Master", new { id = "" })
-                        });
-                    }
 
+                        });
+
+                    }
+                    Session.Remove("AllowScheduleId");
                     return Json(new
                     {
                         success = false,
                         message = "Unable to save the folder control."
                     });
-
+                   
                 }
                
             }

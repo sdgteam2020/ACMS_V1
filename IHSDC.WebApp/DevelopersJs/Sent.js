@@ -418,7 +418,7 @@ popupWin.document.close();
                             for (var j = 0; j < response.length; j++) {
                                 dropdown.append('<option value="' + response[j].SentId + '">' + response[j].SentName + '</option>');
                             }
-                            dropdown.selectpicker('refresh');
+                            //dropdown.selectpicker('refresh');
                         } else {
 
                         }

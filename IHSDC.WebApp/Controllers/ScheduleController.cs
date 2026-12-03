@@ -142,7 +142,7 @@ namespace IHSDC.WebApp.Controllers
               .Select(x => x.ScheduleId)
                .Distinct()
                .ToArray();
-
+              
                 Session["AllowScheduleId"] = allowedIds;
                 return View(model);
             }
@@ -298,8 +298,8 @@ namespace IHSDC.WebApp.Controllers
                             if (data[0].IsSuccess == true)
                             {
                                 DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
-                            }
+                            Session.Remove("AllowScheduleId");
+                        }
                             if (data[0].IsExist == true)
                             {
                                 DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
@@ -327,7 +327,7 @@ namespace IHSDC.WebApp.Controllers
                             if (data[0].IsSuccess == true)
                             {
                                 DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);
-
+                                Session.Remove("AllowScheduleId");
                             }
                         }
                     
@@ -374,6 +374,17 @@ namespace IHSDC.WebApp.Controllers
         {
             try
             {
+                if (!string.IsNullOrEmpty(id))
+                {
+                    int EditId = Convert.ToInt32(RepositryManager.EncryptionManager.Decryption(id));
+
+                    if (Session["AllowScheduleId"] != null && !CommonHelper.HasScheduleAccess(EditId))
+                    {
+                        Response.StatusCode = 403;
+                        Response.TrySkipIisCustomErrors = true;
+                        return View("~/Views/Error/AccessDenied.cshtml");
+                    }
+                }
                 string StatusName = "";
                 ScheduleLetter model = new ScheduleLetter();
                 int item = Convert.ToInt32(RepositryManager.EncryptionManager.Decryption(id));
@@ -385,6 +396,7 @@ namespace IHSDC.WebApp.Controllers
                 model.ScheduleId = item;
                 model.StatusName = StatusName;
                 var data = con.ScheduleLetter_CRUD(8, model);
+             
                 if (data[0].IsSuccess == true)
                 {
                     DisplayMessage(data[0].Msg, data[0].MidMsg, data[0].MsgStatus);

@@ -1833,7 +1833,11 @@ namespace IHSDC.WebApp.Controllers
                     CurrentVisit.End = DateTime.Now;
                     db.Entry(CurrentVisit).State = EntityState.Modified;
                 }
-                var CurrentLogin = db.Logins.FirstOrDefault(u => u.Username == User.Identity.Name && u.SessionId == Session.SessionID);
+                var CurrentLogin = db.Logins
+    .Where(u => u.Username == User.Identity.Name
+             && u.SessionId == Session.SessionID)
+    .OrderByDescending(u => u.LoggedInAt)
+    .FirstOrDefault();
                 if (CurrentLogin != null)
                 {
                     CurrentLogin.LoggedOutAt = DateTime.Now;
@@ -1842,10 +1846,10 @@ namespace IHSDC.WebApp.Controllers
                     HttpContext.Request.Cookies.Clear();
 
                     db.Entry(CurrentLogin).State = EntityState.Modified;
-                    foreach (var l in db.Logins.Where(u => u.Username == User.Identity.Name))
-                    {
-                        db.Entry(l).State = EntityState.Modified;
-                    }
+                    //foreach (var l in db.Logins.Where(u => u.Username == User.Identity.Name))
+                    //{
+                    //    db.Entry(l).State = EntityState.Modified;
+                    //}
                 }
                 db.SaveChanges();
             }

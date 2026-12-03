@@ -4190,7 +4190,7 @@ namespace IHSDC.WebApp.Controllers
 
         #region LoadUserList
         [HttpPost]
-        [ValidateAntiForgeryToken]
+       
         public JsonResult GetUserList(int Procid, int ForwardID, int scheduleId)
         {
             try

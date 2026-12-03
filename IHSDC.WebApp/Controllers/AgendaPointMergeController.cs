@@ -82,10 +82,7 @@ namespace IHSDC.WebApp.Controllers
                 model1.ILInboxCRUD = data1;
                 ViewBag.count = model1.ILInboxCRUD.Count;
                 APSupportingDocu SuppModel = new APSupportingDocu();
-                //commented 03-Feb-2025
-                // var SuppData = con.GetSupportingData(2, SuppModel);
-                // model1.ILAPSupportingDocu = SuppData;
-
+               
                 //add code to get self doc 03-Feb-2025.
                 SuppModel.UploadBy = Convert.ToInt32(Session["UserIntId"]);
                 var SuppData = con.GetSupportingData(2, SuppModel);

@@ -4,7 +4,7 @@ $(document).ready(function () {
     $("#pageloader").hide();
 });
 function CheckDGISLatestVersion() {
-
+   
     return new Promise((resolve, reject) => {
 
         $("#pageloader").show();
@@ -40,7 +40,7 @@ function CheckDGISLatestVersion() {
     });
 }
 $('#btnSignAgendapoint').click(function () {
-
+  
     CheckDGISLatestVersion()
         .then(() => {
             // Now that baseUrl is available, continue
@@ -61,6 +61,7 @@ $('#btnSignAgendapoint').click(function () {
 });
 
 function FetchUniqueTokenDetails(response) {
+   
     if (response) {
         if (response[0].Status == '200') {
             $('#spnThumbprint').html(response[0].Thumbprint);
@@ -83,23 +84,29 @@ function errorhandle(response) {
 }
 
 function SignPdf(thumbprint, pathofpdf, InboxId) {
+   
     var EncPath = window.btoa(pathofpdf)
     $.ajax({
         url: baseUrl + '/Temporary_Listen_Addresses/ByteDigitalSignAsync',
         type: 'POST',
         contentType: 'application/json',
-        data: JSON.stringify([{ "Thumbprint": thumbprint, "XCoordinate": 40, "YCoordinate": 65, "pdfpath": pathofpdf }]),
+        data: JSON.stringify([{ "Thumbprint": thumbprint, "pdfpath": pathofpdf, "XCoordinate": 40, "YCoordinate": 65  }]),
+       
         success: function (result) {
+            
             if (result) {
+               
+              
                 if (result.Valid) {
+                          
                     $.ajax({
                         type: "POST",
-                        url: "/ACC/SignAgendaPoint",
+                        url: '/ACC/SignAgendaPoint',
                         data: { "file": result.Message, "path": EncPath },
                         dataType: "json",
                         timeout: 60000,
                         success: function (response) {
-
+                            alert("hello");
                             if (response.success) {
                                 sweetAlert("Agenda Point Signed Successfully !");
                                 location.reload(true);

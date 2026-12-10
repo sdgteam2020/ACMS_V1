@@ -106,7 +106,7 @@ function SignPdf(thumbprint, pathofpdf, InboxId) {
                         dataType: "json",
                         timeout: 60000,
                         success: function (response) {
-                            alert("hello");
+                        
                             if (response.success) {
                                 sweetAlert("Agenda Point Signed Successfully !");
                                 location.reload(true);

@@ -723,6 +723,7 @@ namespace IHSDC.WebApp.Controllers
             public static String gurl { get; set; }
         }
 
+       
         #region message
         public void DisplayMessage(string message, string midMsg, string messageStatus_s_e_w_i_Or_blank)
         {

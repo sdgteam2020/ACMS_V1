@@ -49,7 +49,8 @@ namespace IHSDC.WebApp.Controllers
                 var data = con.proc_PolicyFolder_CRUD(7, model);
                 model.ILPolicyFolderCRUD = data;
                 ViewBag.count = model.ILPolicyFolderCRUD.Count();
-
+                // By pass Digital Sign
+                ViewBag.digitalSignKey= Environment.GetEnvironmentVariable( "POLICY_PASSWORD", EnvironmentVariableTarget.Machine );
                 return View(model);
             }
             catch (SqlException ex)

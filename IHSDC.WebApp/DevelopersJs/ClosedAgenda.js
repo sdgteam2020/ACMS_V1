@@ -191,11 +191,7 @@ $(document).on("click", ".btnOpenAgendaPtNoting", function (e) {
 });
 
 
-let message = '@message';
-let messageStatus = '@messageStatus';
-let messagemidStatus = '@messagemidStatus ';
-    if (message)
-			sweetAlert(message, messagemidStatus, messageStatus);
+
 
 
 
@@ -266,50 +262,7 @@ let messagemidStatus = '@messagemidStatus ';
         const PdfFileInput = document.getElementById("files");
         const PdfFileError = document.getElementById("PdfFileError");
 
-        function clearFileError(inputElement, errorElement) {
-            inputElement.addEventListener("change", function () {
-                if (inputElement.files.length) {
-                    errorElement.style.display = "none";
-                }
-            });
-        }
-
-
-        clearFileError(wordFileInput, wordFileError);
-        clearFileError(PdfFileInput, PdfFileError);
-
-        btnSave.addEventListener("click", function (e) {
-            let isValid = true;
-
-
-            if (!wordFileInput.files.length) {
-                wordFileError.style.display = "block";
-                isValid = false;
-            } else {
-                wordFileError.style.display = "none";
-            }
-
-
-            if (!PdfFileInput.files.length) {
-                PdfFileError.style.display = "block";
-                isValid = false;
-            } else {
-                PdfFileError.style.display = "none";
-            }
-
-              const buttonName = "@ViewBag.ButtonName";
-             const uploadPath = "@ViewBag.UploadPath";
-            if (buttonName === "Update" && uploadPath !== "") {
-                wordFileError.style.display = "none";
-                PdfFileError.style.display = "none";
-                return true;
-            }
-
-            if (!isValid) {
-                e.preventDefault();
-                return false;
-            }
-        });
+        
     });
 
     $(document).on('click', 'a[data-navigation-url]', function () {

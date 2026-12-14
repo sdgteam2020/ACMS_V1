@@ -115,7 +115,8 @@ namespace IHSDC.WebApp.Controllers
                     if (editdata.Count > 0)
                     {
                         model1 = editdata[0];
-                        ViewBag.UploadPath = editdata[0].UploadPath;
+                        string physicalPath = Server.MapPath(editdata[0].UploadPath.Replace("\\", "/"));
+                        ViewBag.UploadPath = physicalPath;
                         ViewBag.WordFilePath = editdata[0].WordFilePath;
                     }
 
@@ -648,36 +649,109 @@ namespace IHSDC.WebApp.Controllers
             }
         }
 
+       
         [HttpPost]
         public ActionResult SignAgendaPoint(string file, string path)
         {
-            string DownloadPath = "";
-            var outputFilepath = "";
-            if (path != null && path != string.Empty)
+            try
             {
-                DownloadPath = RepositryManager.EncryptionManager.Decryption(path);
+                if (string.IsNullOrWhiteSpace(path) ||
+                    string.IsNullOrWhiteSpace(file))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Invalid file or path."
+                    });
+                }
+
+                string DownloadPath =
+                    RepositryManager.EncryptionManager.Decryption(path);
+
+                if (string.IsNullOrWhiteSpace(DownloadPath))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Invalid decrypted path."
+                    });
+                }
+
+                string outputFilepath = "";
+
+              
+                if (Path.IsPathRooted(DownloadPath))
+                {
+                    outputFilepath = Path.GetFullPath(DownloadPath);
+                }
+                else
+                {
+                    outputFilepath = Path.GetFullPath(
+                        Server.MapPath(DownloadPath.Replace("\\", "/")));
+                }
+
+              
+                string uploadsRoot = Path.GetFullPath(
+                    Server.MapPath("~/Uploads"))
+                    .TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+
+                
+                if (!outputFilepath.StartsWith(
+                    uploadsRoot, StringComparison.OrdinalIgnoreCase))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Unauthorised file location."
+                    });
+                }
+
+              
+                if (!string.Equals(
+                    Path.GetExtension(outputFilepath),
+                    ".pdf",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Invalid PDF extension."
+                    });
+                }
+
+               
+                if (!System.IO.File.Exists(outputFilepath))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Original PDF file not found."
+                    });
+                }
+
+               
+                byte[] pdfBytes = Convert.FromBase64String(file);
+
+               
+                System.IO.File.WriteAllBytes(outputFilepath, pdfBytes);
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Agenda Point Signed Successfully!"
+                });
             }
-            string[] DownloadPathNewPath = DownloadPath.Split();
-
-            string FilePathName = Path.GetFileName(DownloadPath);
-            byte[] pdfBytes = Convert.FromBase64String(file);
-
-            if (DownloadPath.Split('/')[4] == FilePathName)
+            catch (Exception ex)
             {
-                outputFilepath = Path.Combine(Server.MapPath("~/Uploads"), FilePathName);
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+
+                return Json(new
+                {
+                    success = false,
+                    message = "Error occurred while saving signed PDF."
+                });
             }
-            else
-            {
-                outputFilepath = Path.Combine(Server.MapPath("~/Uploads") + "\\" + DownloadPath.Split('/')[4] + "\\pdf\\", FilePathName);
-
-            }
-
-
-
-            System.IO.File.WriteAllBytes(outputFilepath, pdfBytes);
-            return Json(new { success = true });
         }
-
         #endregion
 
         #region Closed Agenda List

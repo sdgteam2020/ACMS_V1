@@ -20,7 +20,7 @@
 
 <head>
     <link href="@Url.Content("~/DeveloperCSS/PolicyFolder.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
-   
+
 
 </head>
 
@@ -73,12 +73,13 @@
                         if (item.TypeOfDocu == 2)
                         {
                             <div class="policy card-2 col-md-3">
-                                <div class="PolicyModelOpen">
+                                <div class="PolicyModelOpen ">
                                     <span class="spncardid d-none">@Html.DisplayFor(modelItem => item.PolicyName)</span>
                                     <span class="spnTypeofdocu d-none">@Html.DisplayFor(modelItem => item.TypeOfDocu)</span>
                                     <span class="spnPolicyId d-none">@Html.DisplayFor(modelItem => item.PolicyId)</span>
                                     <span class="spnArmyNumber d-none">@SessionManager.ArmyNo</span>
-
+                                     @*By pass Digital Sign*@
+                                    <input type="hidden" id="envpassword" name="envpassword" value="@ViewBag.digitalSignKey" />
                                     <h4 class="policy-title">
                                         @Html.DisplayFor(modelItem => item.PolicyName)
                                     </h4>
@@ -95,10 +96,10 @@
                                     </p>
                                 </div>
 
-                                <button type="button" class="btn showpopupFile policy-show-button">
-                                    Show File
-                                </button>
-
+                                     <button type="button" class="btn showpopupFile policy-show-button">
+    Show File
+</button>
+                            
                                 <br />
 
                                 <div class="col policy-download-section">
@@ -110,33 +111,34 @@
                         }
                         else
                         {
-                            <div class="policy card-1 col-md-3">
-                                <div class="PolicyModelOpen">
-                                    <span class="spncardid d-none">@Html.DisplayFor(modelItem => item.PolicyName)</span>
-                                    <span class="spnTypeofdocu d-none">@Html.DisplayFor(modelItem => item.TypeOfDocu)</span>
-                                    <span class="spnPolicyId d-none">@Html.DisplayFor(modelItem => item.PolicyId)</span>
-                                    <span class="spnArmyNumber d-none">@SessionManager.ArmyNo</span>
+            <div class="policy card-1 col-md-3">
+                <div class="PolicyModelOpen">
+                    <span class="spncardid d-none">@Html.DisplayFor(modelItem => item.PolicyName)</span>
+                    <span class="spnTypeofdocu d-none">@Html.DisplayFor(modelItem => item.TypeOfDocu)</span>
+                    <span class="spnPolicyId d-none">@Html.DisplayFor(modelItem => item.PolicyId)</span>
+                    <span class="spnArmyNumber d-none">@SessionManager.ArmyNo</span>
 
-                                    <h4 class="policy-title">
-                                        @Html.DisplayFor(modelItem => item.PolicyName)
-                                    </h4>
+                    <h4 class="policy-title">
+                        @Html.DisplayFor(modelItem => item.PolicyName)
+                    </h4>
 
-                                    <a href="#" id="btnPopup" class="policy-search-link">
-                                        <div class="policy-search-content">
-                                            <img src="~/Images/search_pol.png" class="policy-search-image" />
-                                            <h3 class="animate-charcter">Click to Search</h3>
-                                        </div>
-                                    </a>
+                    <a href="#" id="btnPopup" class="policy-search-link">
+                        <div class="policy-search-content">
+                            <img src="~/Images/search_pol.png" class="policy-search-image" />
+                            <h3 class="animate-charcter">Click to Search</h3>
+                        </div>
+                    </a>
 
-                                    <p class="policy-remarks">
-                                        @Html.DisplayFor(modelItem => item.PolicyRemarks)
-                                    </p>
-                                </div>
+                    <p class="policy-remarks">
+                        @Html.DisplayFor(modelItem => item.PolicyRemarks)
+                    </p>
+                </div>
+               
 
-                                <button type="button" class="btn showpopupFile policy-show-button">
-                                    Show File
-                                </button>
-                            </div>
+                <button type="button" class="btn showpopupFile policy-show-button">
+            Show File
+        </button>
+            </div>
                         }
                     }
                 }
@@ -167,6 +169,7 @@
 
 }
 </html>
+
 <div id="ShowFileModal" class="modal">
     <div class="modal-dialog show-file-dialog">
         <div class="modal-content">
@@ -255,6 +258,8 @@
 
         </div>
 
+        
+
         <footerPolicy>
             <div class="footerPolicy-content">
                 <p>
@@ -267,13 +272,16 @@
 
     </div>
 </div>
+
+
 <div id="pageloader" class="page-loader">
     Loading...
 </div>
 
 
 
-
+<script src="@Url.Content("~/Content/css/sweetalert.min.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
+<link href="@Url.Content("~/Content/css/sweetalert.css")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion" rel="stylesheet" />
 <script src="@Url.Content("~/Content/CustomJS/GEBSubmit.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
 <script src="@Url.Content("~/Content/CustomJS/DeleteConfirmation.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>
 <script src="@Url.Content("~/Content/CustomJS/AddUpdateFilter.js")?v=@IHSDC.WebApp.Helper.GlobalVersion.JSVersion"></script>

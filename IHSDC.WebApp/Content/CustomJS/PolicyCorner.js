@@ -2,9 +2,10 @@
 let baseUrl = "";
 $(document).ready(function () {
     $("#pageloader").hide();
+   
 });
 function CheckDGISLatestVersion() {
-
+    debugger;
     return new Promise((resolve, reject) => {
 
         $("#pageloader").show();
@@ -46,13 +47,6 @@ $(document).ready(function () {
     });
 
 });
-$(document).ready(function () {
-
-    $("#searchSubmit").on("click", function () {
-        navigateToSearch();
-    });
-
-});
 function navigateToSearch() {
     debugger;
     document.querySelector('.table-responsive').style.display = 'block';
@@ -61,6 +55,36 @@ function navigateToSearch() {
 
    
     {
+        // By pass Digital Sign
+
+        let envpassword = $("#envpassword").val();
+        let password = prompt("Enter password to open folder!");
+        if (password === envpassword) {
+            let searchTermValue = window.btoa($('#searchTerm').val());
+            let otherParamValue = window.btoa($('#spnPolicyName').html());
+            let Type = window.btoa($('#spnDocType').html());
+            let Pid = window.btoa($('#spnPId').html());
+
+            $.ajax({
+                url: '/PolicyCorner/Search',
+                type: 'GET',
+                data: { Term: searchTermValue, id: otherParamValue, type: Type, PLid: Pid },
+                success: function (data) {
+                    $("#dataTable1").removeClass("d-none");
+                    $("#tbody").html(data);
+                    $('#searchTerm').val("");
+                },
+                error: function () {
+                    $("#tbody").html("");
+                    let modal = document.getElementById("PolicyModal");
+                    modal.style.display = "none";
+                }
+            });
+            return;
+        } else {
+            alert("Wrong Password");
+            return;
+        }
 
 
        
@@ -82,6 +106,7 @@ function navigateToSearch() {
 
 
         function FetchUniqueTokenDetails(response) {
+            debugger;
             if (response) {
                 if (response[0].Status == '200') {
                     if (response[0].TokenValid == true) {
@@ -108,6 +133,7 @@ function navigateToSearch() {
         }
 
         function validatePersID2FA() {
+            debugger;
             $.ajax({
                 url: baseUrl + '/Temporary_Listen_Addresses/ValidatePersID2FA',
                 type: 'POST',
@@ -191,6 +217,7 @@ $('.CloseShowFilepoup').on('click', function (e) {
 
 
 $('.showpopupFile').on('click', function (e) {
+    debugger;
     $('#spnShowFilePolicyName').text($(this).closest("div").find('.spncardid').html());
     $('#spnShowFileDocType').text($(this).closest("div").find('.spnTypeofdocu').html());
     let fileText = window.btoa($('#spnShowFilePolicyName').html());
@@ -212,7 +239,7 @@ $('.showpopupFile').on('click', function (e) {
 
 
 $('.PolicyModelOpen').on('click', function (e) {
-
+    debugger;
     $('#spnPolicyName').text($(this).closest("div").find('.spncardid').html());
     $('#spnDocType').text($(this).closest("div").find('.spnTypeofdocu').html());
     $('#spnPId').text($(this).closest("div").find('.spnPolicyId').html());
@@ -225,7 +252,22 @@ $('.PolicyModelOpen').on('click', function (e) {
     if ($(this).closest("div").find('.spnTypeofdocu').html() == 2)
     
     {
+      // By pass Digital Sign
+         
+            let envpassword = $("#envpassword").val();
+            let password = prompt("Enter password to open folder!");
+            if (password === envpassword) {
+                SaveDataForTokenAccess();
+                $("#tbody").html("");
+                let modal = document.getElementById("PolicyModal");
+                modal.style.display = "block";
+                return;
+            } else {
+                alert("Wrong Password");
+                return;
+            }
 
+       
         CheckDGISLatestVersion()
             .then(() => {
              
@@ -243,6 +285,7 @@ $('.PolicyModelOpen').on('click', function (e) {
             });
 
         function FetchUniqueTokenDetails(response) {
+            debugger;
             if (response) {
                 //    alert(response[0].Status);
                 if (response[0].Status == '200') {
@@ -271,7 +314,7 @@ $('.PolicyModelOpen').on('click', function (e) {
         }
 
         function validatePersID2FA() {
-
+            debugger;
             $.ajax({
                 url: baseUrl + '/Temporary_Listen_Addresses/ValidatePersID2FA',
                 type: 'POST',
@@ -299,7 +342,7 @@ $('.PolicyModelOpen').on('click', function (e) {
         }
 
         function SaveDataForTokenAccess() {
-
+            debugger;
             //   alert('Test123');
             let PlId = window.btoa(PolicyTmpId);
             $.ajax({
